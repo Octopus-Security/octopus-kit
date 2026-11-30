@@ -49,6 +49,13 @@ test('the squeezed-column grid: an auto track beside a flexible one warns, and l
   assert.ok(!scan({ 'a.css': KIT_ISH + '.row{display:grid;grid-template-columns:minmax(0,1fr)}' }).rules.includes('grid-auto-track'));
 });
 
+test('a nowrap th/dt label column warns nowrap-label (rule 16); an ellipsised one does not', () => {
+  assert.ok(scan({ 'a.css': KIT_ISH + '.kv th{white-space:nowrap}' }).rules.includes('nowrap-label'));
+  assert.ok(scan({ 'a.css': KIT_ISH + 'dl dt{white-space:nowrap}' }).rules.includes('nowrap-label'));
+  assert.ok(!scan({ 'a.css': KIT_ISH + '.kv th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' }).rules.includes('nowrap-label'));
+  assert.ok(!scan({ 'a.css': KIT_ISH + '.kv th{font-weight:500}' }).rules.includes('nowrap-label'));
+});
+
 test('fixed widths, negative margins, inputs under 16px, 100vh without dvh', () => {
   const r = scan({ 'a.css': '.a{width:480px}.ok{width:480px;max-width:100%}.b{margin-left:-24px}.c{margin:-2px}input{font-size:14px}.d{min-height:100vh}' });
   assert.ok(r.rules.includes('fixed-width'));
