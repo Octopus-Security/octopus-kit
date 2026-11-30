@@ -30,6 +30,7 @@ export const RULES = {
   'fixed-width': ['warn', 'fixed width/min-width above 300px; use min(Npx, 100%), minmax(0, 1fr) or flex-wrap'],
   'grid-fixed-tracks': ['warn', 'grid-template-columns with fixed tracks summing above 320px and no media query'],
   'grid-auto-track': ['warn', 'a grid with an `auto` track next to a flexible one: the auto track takes its max-content width and can squeeze the other column to 0 (name/detail rows). Place every child in an explicit column, add min-width: 0, or stack on phones'],
+  'nowrap-label': ['warn', 'white-space: nowrap on a th/dt label column: in a narrow pane the table gives the labels their full width and squeezes the values to one character a line. Use .o-facts for key/value sheets (rule 16), or let the label wrap'],
   'nowrap': ['warn', 'white-space: nowrap on a text block can force the row wider than the screen; allow it only on short labels'],
   'input-font': ['warn', 'input/select/textarea font-size under 16px makes iOS Safari zoom on focus'],
   'tw-fixed': ['warn', 'Tailwind arbitrary width above 300px (w-[Npx] / min-w-[Npx])'],
@@ -109,6 +110,8 @@ export function checkCss(text, file, { findings, summary }) {
       if (/(^|\s)auto(\s|$)/.test(v.replace(/minmax\([^)]*\)/g, 'M')) && /fr|minmax/.test(v) && !/repeat\(/.test(v))
         add('grid-auto-track', off(g[0]), `${b.sel.split('\n')[0].slice(0, 50)}: ${v}`);
     }
+    if (/white-space\s*:\s*nowrap/.test(b.body) && /(^|[\s,>])(th|dt)\s*($|[,:.\s{>])/i.test(b.sel) && !/text-overflow\s*:\s*ellipsis/.test(b.body))
+      add('nowrap-label', off('white-space'), b.sel.split('\n')[0].slice(0, 60));
     if (/white-space\s*:\s*nowrap/.test(b.body) && /(^|[\s,>])(p|li|td|dd|span|a|label|h[1-6]|\.[\w-]*(name|title|desc|text|meta|detail|label|msg)[\w-]*)\s*($|[,:.\s{>])/i.test(b.sel) && !/text-overflow\s*:\s*ellipsis/.test(b.body))
       add('nowrap', off('white-space'), b.sel.split('\n')[0].slice(0, 60));
     if (/(^|[\s,>])(input|select|textarea)\b/.test(b.sel.replace(/:not\([^)]*\)/g, '')) && !/type=["']?(checkbox|radio|range|color|file)/.test(b.sel.replace(/:not\([^)]*\)/g, ''))) {

@@ -112,12 +112,21 @@ test('100vh is always paired with a 100dvh declaration', () => {
 test('layout.css provides every documented class', () => {
   const css = read('ui/layout.css');
   for (const sel of ['.o-shell', '.o-shell__toggle', '.o-shell__header', '.o-shell__nav', '.o-shell__scrim', '.o-shell__main', '.o-shell--top',
-    '.o-page', '.o-nofit', '.o-stack--sm', '.o-cluster', '.o-grid', '.o-table-wrap', '.o-table--cards', 'dialog.o-modal', '.o-fixed-bar', '.o-toast-region', '.o-screen']) {
+    '.o-page', '.o-nofit', '.o-stack--sm', '.o-cluster', '.o-grid', '.o-table-wrap', '.o-table--cards', '.o-facts', '.o-facts__wide', 'dialog.o-modal', '.o-fixed-bar', '.o-toast-region', '.o-screen']) {
     assert.ok(css.includes(sel), sel);
   }
   assert.match(css, /min-height:\s*100vh;\s*min-height:\s*100dvh/);
   assert.match(css, /\.o-page :where\(img, video, svg\)\s*\{\s*max-width:\s*100%/);
   assert.match(css, /overflow-wrap:\s*anywhere/);
+});
+
+test('.o-facts flows (rule 16): auto-fill columns, one on a phone, value never nowrap', () => {
+  const css = read('ui/layout.css');
+  const block = css.slice(css.indexOf('.o-facts {'), css.indexOf('/* ---- Tables'));
+  assert.match(block, /grid-template-columns:\s*repeat\(auto-fill,\s*minmax\(min\(100%,/);
+  assert.match(block, /flex-wrap:\s*wrap/);
+  assert.match(block, /\.o-facts dd \{[^}]*flex:\s*1 1 10ch/);
+  assert.doesNotMatch(block, /white-space:\s*nowrap/);
 });
 
 test('the drawer is reachable without JS: checkbox + labels, no script required', () => {

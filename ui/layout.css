@@ -133,6 +133,17 @@ body:has(.o-shell__toggle:checked) { overflow: hidden; }
   .o-shell--contained .o-shell__nav { position: static; align-self: stretch; height: auto; }
 }
 
+/* ---- Facts: key/value sheets (rule 16) -------------------------------- */
+/* <dl class="o-facts"><div><dt>OS</dt><dd>…</dd></div>…</dl>. Fills as many ~16rem columns as fit (one on a phone),
+   packs short pairs into gaps, puts the value beside its label while both fit and below it when not. Never a
+   two-column table with a nowrap label: that squeezed values to one character a line (router, 2026-11-30).
+   .o-facts__wide on a pair makes it span the row (a command line, a path). */
+.o-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); grid-auto-flow: row dense; gap: var(--o-space-1) var(--o-space-4); margin: 0; }
+.o-facts > div { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--o-space-2); padding: var(--o-space-1) 0; border-bottom: 1px solid var(--o-border); }
+.o-facts dt { flex: 0 1 auto; min-width: 0; color: var(--o-muted); overflow-wrap: break-word; }
+.o-facts dd { flex: 1 1 10ch; min-width: 0; margin: 0; overflow-wrap: break-word; }
+.o-facts > .o-facts__wide { grid-column: 1 / -1; }
+
 /* ---- Tables ------------------------------------------------------------ */
 /* Horizontal scroll with an edge shadow wherever more is hidden. Give the wrapper tabind="0" and a label so
    a keyboard can scroll it. The table is transparent here so the shadows, which live on the wrapper, show. */
