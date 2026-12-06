@@ -336,5 +336,31 @@
    "hover": "#9a229a",
    "ink": "#ffffff"
   }
+ },
+ "it": {
+  "name": "IT Support",
+  "dark": {
+   "accent": "#2f80fc",
+   "hover": "#599aff",
+   "ink": "#0b0d10"
+  },
+  "light": {
+   "accent": "#1469e4",
+   "hover": "#0355c3",
+   "ink": "#ffffff"
+  }
+ },
+ "fab": {
+  "name": "Fab",
+  "dark": {
+   "accent": "#799668",
+   "hover": "#8eac7d",
+   "ink": "#0b0d10"
+  },
+  "light": {
+   "accent": "#5b764a",
+   "hover": "#486237",
+   "ink": "#ffffff"
+  }
  }
 }

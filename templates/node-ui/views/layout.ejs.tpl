@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><%= title ? title + ' · ' : '' %>{{NAME}}</title>
   <%- themeBoot %>
+  <%- brandHead %>
   <link rel="stylesheet" href="<%= kit('/tokens/tokens.css') %>">
   <link rel="stylesheet" href="<%= kit('/tokens/accents.css') %>">
   <link rel="stylesheet" href="<%= kit('/ui/base.css') %>">
