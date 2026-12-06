@@ -12,8 +12,10 @@
 [data-app="ecom"] { --o-accent: #92b3ff; --o-accent-hover: #b4cbfe; --o-accent-ink: #0b0d10; } /* Shop */
 [data-app="edm"] { --o-accent: #bd71c0; --o-accent-hover: #d486d7; --o-accent-ink: #0b0d10; } /* EDM */
 [data-app="ee"] { --o-accent: #c48b00; --o-accent-hover: #dba12f; --o-accent-ink: #0b0d10; } /* Electronics */
+[data-app="fab"] { --o-accent: #799668; --o-accent-hover: #8eac7d; --o-accent-ink: #0b0d10; } /* Fab */
 [data-app="games"] { --o-accent: #c3baff; --o-accent-hover: #dad5ff; --o-accent-ink: #0b0d10; } /* Games */
 [data-app="health"] { --o-accent: #28a1c0; --o-accent-hover: #46b7d7; --o-accent-ink: #0b0d10; } /* Health */
+[data-app="it"] { --o-accent: #2f80fc; --o-accent-hover: #599aff; --o-accent-ink: #0b0d10; } /* IT Support */
 [data-app="kitchen"] { --o-accent: #ff8a5b; --o-accent-hover: #ffaf90; --o-accent-ink: #0b0d10; } /* Kitchen */
 [data-app="marketing"] { --o-accent: #e0457b; --o-accent-hover: #f95d90; --o-accent-ink: #0b0d10; } /* Marketing */
 [data-app="math"] { --o-accent: #20bcf1; --o-accent-hover: #64d1fe; --o-accent-ink: #0b0d10; } /* Math */
@@ -40,8 +42,10 @@
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="ecom"] { --o-accent: #4a6bc2; --o-accent-hover: #3756ab; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="edm"] { --o-accent: #8e4087; --o-accent-hover: #782b72; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="ee"] { --o-accent: #865802; --o-accent-hover: #6c4703; --o-accent-ink: #ffffff; }
+  :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="fab"] { --o-accent: #5b764a; --o-accent-hover: #486237; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="games"] { --o-accent: #63569e; --o-accent-hover: #504288; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="health"] { --o-accent: #046d8c; --o-accent-hover: #055871; --o-accent-ink: #ffffff; }
+  :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="it"] { --o-accent: #1469e4; --o-accent-hover: #0355c3; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="kitchen"] { --o-accent: #aa5910; --o-accent-hover: #8e4808; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="marketing"] { --o-accent: #c13686; --o-accent-hover: #a91a71; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="math"] { --o-accent: #0176a8; --o-accent-hover: #07618a; --o-accent-ink: #ffffff; }
@@ -68,8 +72,10 @@
 [data-theme="light"][data-app="ecom"] { --o-accent: #4a6bc2; --o-accent-hover: #3756ab; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="edm"] { --o-accent: #8e4087; --o-accent-hover: #782b72; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="ee"] { --o-accent: #865802; --o-accent-hover: #6c4703; --o-accent-ink: #ffffff; }
+[data-theme="light"][data-app="fab"] { --o-accent: #5b764a; --o-accent-hover: #486237; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="games"] { --o-accent: #63569e; --o-accent-hover: #504288; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="health"] { --o-accent: #046d8c; --o-accent-hover: #055871; --o-accent-ink: #ffffff; }
+[data-theme="light"][data-app="it"] { --o-accent: #1469e4; --o-accent-hover: #0355c3; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="kitchen"] { --o-accent: #aa5910; --o-accent-hover: #8e4808; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="marketing"] { --o-accent: #c13686; --o-accent-hover: #a91a71; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="math"] { --o-accent: #0176a8; --o-accent-hover: #07618a; --o-accent-ink: #ffffff; }

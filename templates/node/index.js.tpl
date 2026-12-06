@@ -60,6 +60,8 @@ app.use('/kit', kitStatic);
 app.locals.kit = kitStatic.url;     // kit('/tokens/tokens.css') -> /kit/tokens/tokens.css?v=<hash>
 app.locals.themeBoot = ''; // the pre-paint theme script; optional, the page renders without it
 try { app.locals.themeBoot = require('octopus-kit/tokens/theme-boot.cjs').inlineTag(); } catch { /* kit without tokens: unthemed but working */ }
+app.locals.brandHead = ''; // favicon, touch icon and manifest, served by octopus-auth from the hub entry's emoji (or an uploaded pack)
+try { app.locals.brandHead = require('octopus-kit/brand').brandHead('{{SLUG}}'); } catch { /* kit without brand: no favicon, page still works */ }
 {{/ui}}
 
 app.use(express.json({ limit: '100kb' }));

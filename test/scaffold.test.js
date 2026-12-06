@@ -144,6 +144,8 @@ test('ui: the layout carries data-app, the theme boot and the kit CSS, and the p
   const index = read(dir, 'index.js');
   assert.match(index, /require\('octopus-kit\/tokens\/theme-boot\.cjs'\)\.inlineTag\(\)/);
   assert.ok(/try \{ app\.locals\.themeBoot = require/.test(index), 'theme boot is guarded so the app renders without it');
+  assert.match(layout, /<%- brandHead %>/);
+  assert.ok(index.includes("require('octopus-kit/brand').brandHead('demo')"), 'favicon links for the app slug, served by auth');
 });
 
 test('index.js orders health ahead of auth, and the gate after the login check', async () => {
