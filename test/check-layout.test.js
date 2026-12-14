@@ -82,3 +82,26 @@ test('a phone-only or !important 16px input rule clears the smaller sizes; inter
   assert.ok(!scan({ 'a.css': fixed }).rules.includes('input-font'));
   assert.equal(scan({ 'a.css': KIT_ISH, 'v.html': '<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">' }).rules.length, 0);
 });
+
+// 2026-12-14: most apps depend on octopus-kit for its server helpers and never load base.css. The old
+// package.json shortcut skipped rules 1-7 for all of them (kitchen was missing 5 and 7 behind it).
+test('depending on the kit is not linking it: package.json alone does not skip the base rules', () => {
+  const r = scan({ 'package.json': '{"dependencies":{"octopus-kit":"x"}}', 'a.css': '.x{color:red}' });
+  assert.ok(r.rules.includes('p-code-wrap'));
+});
+
+test('a real base.css link skips the base rules, however the app writes it', () => {
+  for (const files of [
+    { 'v.ejs': `${GOOD_HEAD}<link rel="stylesheet" href="<%= kit('/ui/base.css') %>">` },
+    { 'v.html': `${GOOD_HEAD}<link rel="stylesheet" href="/kit/ui/base.css">` },
+    { 'main.tsx': "import 'octopus-kit/ui/base.css'" },
+    { 'csp.js': "{ file: 'base.css', fallback: '/kit/ui/base.css' }" },
+  ]) assert.deepEqual(scan({ ...files, 'a.css': '.x{color:red}' }).rules, [], Object.keys(files)[0]);
+});
+
+test('overflow hidden on body counts for rule 2 (a full-screen app that never scrolls the page)', () => {
+  const css = KIT_ISH.replace('overflow-x:clip;', '');
+  assert.ok(scan({ 'a.css': css }).rules.includes('p-body-clip'));
+  assert.ok(!scan({ 'a.css': `html,body{overflow:hidden}${css}` }).rules.includes('p-body-clip'));
+  assert.ok(!scan({ 'a.css': `body{overflow-x:hidden}${css}` }).rules.includes('p-body-clip'));
+});

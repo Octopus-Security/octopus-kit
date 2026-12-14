@@ -122,7 +122,8 @@ export function checkCss(text, file, { findings, summary }) {
     }
     // project-level signals
     const s = b.sel.replace(/\s+/g, ' ');
-    if (/(^|,\s*)body(\s*,|$)/.test(s) && /overflow-x\s*:\s*clip/.test(b.body)) summary.bodyClip = true;
+    // hidden is stricter than clip (a full-screen app that never scrolls the page, e.g. a DAW): both keep the page from scrolling sideways.
+    if (/(^|,\s*)body(\s*,|$)/.test(s) && /overflow(-x)?\s*:\s*(clip|hidden)\b/.test(b.body)) summary.bodyClip = true;
     if (/(^|,\s*)html(\s*,|$)/.test(s) && /background(-color)?\s*:/.test(b.body)) summary.htmlBg = true;
     if (/(^|,\s*)(html|body|:root)(\s*,|$)/.test(s) && /overflow-wrap\s*:\s*(break-word|anywhere)/.test(b.body)) summary.wrap = true;
     if (/\b(code|kbd)\b/.test(s) && /overflow-wrap\s*:\s*anywhere/.test(b.body)) summary.codeWrap = true;
@@ -162,7 +163,13 @@ export function checkDir(dir) {
     }
   }
   // Project-level: only meaningful when the app has CSS at all, and not satisfied by linking the kit's base.css.
-  const kit = (() => { try { return /octopus-kit|\/kit\/ui\/base\.css|\/v0\/base\.css/.test(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) || walk(dir).some((f) => TPL_EXT.has(path.extname(f)) && /\/(kit|v0)\/(ui\/)?base\.css/.test(fs.readFileSync(f, 'utf8'))); } catch { return false; } })();
+  // Only a page that LINKS base.css gets its rules. Depending on the package is not enough: most apps pin the kit
+  // for its server helpers and never load base.css, and the old package.json shortcut skipped them unchecked
+  // (2026-12-14: kitchen was missing rules 5 and 7 behind it).
+  // Apps link it as kit('/ui/base.css'), import 'octopus-kit/ui/base.css', or a '/kit/ui/base.css' route in server code:
+  // the kit's own path, ui/base.css (or the /v0/ CDN copy), in a template or a source file.
+  const SRC_EXT = new Set([...TPL_EXT, '.js', '.mjs', '.cjs', '.ts']);
+  const kit = (() => { try { return walk(dir).some((f) => SRC_EXT.has(path.extname(f)) && /(\bui\/base\.css|\/v0\/base\.css)/.test(fs.readFileSync(f, 'utf8'))); } catch { return false; } })();
   summary.kit = kit;
   // A phone-only (or !important) 16px rule for inputs overrides the smaller sizes the same sheets set elsewhere.
   if (summary.input16) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].rule === 'input-font') findings.splice(i, 1);
