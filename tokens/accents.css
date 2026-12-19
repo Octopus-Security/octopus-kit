@@ -2,6 +2,7 @@
 
 /* Per-app accent. Set data-app="<slug>" on <html>. Link AFTER tokens.css (ties are won by order). A scoped region sets data-app and data-theme on the same element. */
 [data-app="author"] { --o-accent: #d595ee; --o-accent-hover: #e8afff; --o-accent-ink: #0b0d10; } /* Author */
+[data-app="auto"] { --o-accent: #748cba; --o-accent-hover: #89a2d1; --o-accent-ink: #0b0d10; } /* Auto */
 [data-app="blog"] { --o-accent: #ffa4cf; --o-accent-hover: #ffcae1; --o-accent-ink: #0b0d10; } /* Blog */
 [data-app="budget"] { --o-accent: #42aa65; --o-accent-hover: #5ac07a; --o-accent-ink: #0b0d10; } /* Budget */
 [data-app="business"] { --o-accent: #9fa9b8; --o-accent-hover: #b5bfce; --o-accent-ink: #0b0d10; } /* Business */
@@ -32,6 +33,7 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="author"] { --o-accent: #9257ab; --o-accent-hover: #7d4295; --o-accent-ink: #ffffff; }
+  :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="auto"] { --o-accent: #576e9a; --o-accent-hover: #445a84; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="blog"] { --o-accent: #a2567c; --o-accent-hover: #8c4268; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="budget"] { --o-accent: #237626; --o-accent-hover: #01610d; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="business"] { --o-accent: #5c6372; --o-accent-hover: #49505e; --o-accent-ink: #ffffff; }
@@ -62,6 +64,7 @@
 }
 
 [data-theme="light"][data-app="author"] { --o-accent: #9257ab; --o-accent-hover: #7d4295; --o-accent-ink: #ffffff; }
+[data-theme="light"][data-app="auto"] { --o-accent: #576e9a; --o-accent-hover: #445a84; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="blog"] { --o-accent: #a2567c; --o-accent-hover: #8c4268; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="budget"] { --o-accent: #237626; --o-accent-hover: #01610d; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="business"] { --o-accent: #5c6372; --o-accent-hover: #49505e; --o-accent-ink: #ffffff; }

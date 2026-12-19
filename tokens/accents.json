@@ -362,5 +362,18 @@
    "hover": "#486237",
    "ink": "#ffffff"
   }
+ },
+ "auto": {
+  "name": "Auto",
+  "dark": {
+   "accent": "#748cba",
+   "hover": "#89a2d1",
+   "ink": "#0b0d10"
+  },
+  "light": {
+   "accent": "#576e9a",
+   "hover": "#445a84",
+   "ink": "#ffffff"
+  }
  }
 }
