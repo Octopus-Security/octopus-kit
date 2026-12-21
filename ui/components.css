@@ -363,6 +363,7 @@
 .o-copy { display: flex; align-items: stretch; gap: var(--o-space-2); min-width: 0; }
 .o-copy__text {
   flex: 1 1 auto; min-width: 0; min-height: var(--o-tap); box-sizing: border-box; display: flex; align-items: center;
+  /* layout-ok: nowrap: the box scrolls its own text (overflow-x: auto, min-width: 0), so the row never widens. */
   padding: var(--o-space-2) var(--o-space-3); overflow-x: auto; white-space: nowrap;
   background: var(--o-bg); color: var(--o-text); border: 1px solid var(--o-border); border-radius: var(--o-radius-md);
   font-family: var(--o-font-mono); font-size: max(16px, 0.9rem); user-select: all; -webkit-user-select: all;
