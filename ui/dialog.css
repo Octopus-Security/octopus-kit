@@ -142,13 +142,17 @@ html .o-dialog-toasts {
   .o-modal.o-dialog[open] { animation: o-dialog-in 160ms ease-out; }
 }
 
-/* ---- Phones: bottom sheet ---- */
+/* ---- Phones: a card that floats just above the bottom edge ----
+   Not a sheet glued to the edge: that one had no bottom border and ran under the phone's own nav bar,
+   so a danger dialog looked unfinished (owner, 2026-12-21). Full border, all corners round, 12px clear
+   of the screen edges and the nav bar. */
 @media (max-width: 767.98px) {
   .o-modal.o-dialog {
-    max-width: 100%; margin: auto 0 0; border-radius: var(--o-radius-lg, 14px) var(--o-radius-lg, 14px) 0 0;
-    border-bottom: 0;
-    padding: 20px max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-    max-height: 90vh; max-height: 90dvh;
+    width: calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); max-width: none;
+    margin: auto auto max(12px, env(safe-area-inset-bottom, 0px));
+    border-radius: var(--o-radius-lg, 14px);
+    padding: 20px 16px;
+    max-height: calc(90vh - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 24px - env(safe-area-inset-bottom, 0px));
   }
   .o-dialog .o-dialog__actions { flex-direction: column-reverse; }
   .o-dialog .o-dialog__btn { width: 100%; }

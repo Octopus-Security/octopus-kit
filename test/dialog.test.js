@@ -86,10 +86,10 @@ test('dialog.css: light, dark (media + data-theme), bottom sheet, 44px targets, 
   assert.match(css, /prefers-reduced-motion: no-preference/);
 });
 
-test('package: dialog files are shipped and the version is 0.7.0', () => {
+test('package: dialog files are shipped and the version is 0.7.1', () => {
   const pkg = require('../package.json');
   assert.ok(pkg.files.includes('ui'));
-  assert.equal(pkg.version, '0.7.0');
+  assert.equal(pkg.version, '0.7.1');
   assert.ok(fs.existsSync(path.join(root, 'ui/dialog.js')) && fs.existsSync(path.join(root, 'ui/dialog.css')));
 });
 
@@ -198,7 +198,7 @@ test('browser: Esc, Enter, focus return, queueing, typeToConfirm, escaping, toas
     await page.click('.o-dialog-toast__close');
     assert.equal(await page.locator('.o-toast').count(), 0);
 
-    // Mobile: bottom sheet, 44px buttons, 16px input.
+    // Mobile: a card above the bottom edge (full border, 12px clear), 44px buttons, 16px input.
     await page.setViewportSize({ width: 390, height: 800 });
     await page.evaluate(() => { window.r = oDialog.prompt({ label: 'L' }); });
     await page.waitForSelector('dialog[open] input');
@@ -206,9 +206,11 @@ test('browser: Esc, Enter, focus return, queueing, typeToConfirm, escaping, toas
     const m = await page.evaluate(() => {
       const d = document.querySelector('dialog').getBoundingClientRect();
       const b = document.querySelector('.o-dialog__ok').getBoundingClientRect();
-      return { bottom: d.bottom, vh: innerHeight, w: d.width, bh: b.height, fs: getComputedStyle(document.querySelector('dialog input')).fontSize };
+      const cs = getComputedStyle(document.querySelector('dialog'));
+      return { bottom: d.bottom, vh: innerHeight, w: d.width, left: d.left, bb: cs.borderBottomWidth, bh: b.height, fs: getComputedStyle(document.querySelector('dialog input')).fontSize };
     });
-    assert.ok(Math.abs(m.bottom - m.vh) < 2 && m.w >= 389, JSON.stringify(m));
+    assert.ok(Math.abs(m.vh - m.bottom - 12) < 2 && Math.abs(m.w - 366) < 2 && Math.abs(m.left - 12) < 2, JSON.stringify(m));
+    assert.notEqual(m.bb, '0px', 'the card keeps its bottom border');
     assert.ok(m.bh >= 44);
     assert.equal(m.fs, '16px');
     await page.keyboard.press('Escape');
