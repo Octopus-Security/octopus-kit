@@ -179,6 +179,7 @@ html .o-dialog-toasts {
 .o-toast.o-dialog-toast.o-toast--warn { border-left-color: var(--od-danger); }
 .o-dialog-toast__msg { flex: 1 1 auto; min-width: 0; }
 .o-dialog-toast__close {
+  /* layout-ok: neg-margin: vertical only, so the 44px tap target fits a one-line toast; nothing sits above or below it. */
   flex: none; min-width: 44px; min-height: 44px; margin: -10px 0;
   font: inherit; font-size: 1.4rem; line-height: 1; background: none; border: 0; border-radius: 8px;
   color: var(--od-muted); cursor: pointer;
