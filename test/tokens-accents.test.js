@@ -167,3 +167,18 @@ test('the default (no data-app) accent is readable too, but is not a registry me
     assert.ok(color.contrast(t[mode]['accent-ink'], t[mode].accent) >= T.minInkContrast, mode);
   }
 });
+
+test('every accent is a cool hue (greens, teals, blues, violets), in both modes (owner, 2026-12-21)', () => {
+  for (const s of slugs) {
+    for (const mode of ['dark', 'light']) {
+      const h = acc.hueOf(registry[s][mode].accent);
+      assert.ok(acc.inHueRange(h, acc.COOL_HUES), `${s} ${mode} ${registry[s][mode].accent} is hue ${h.toFixed(0)}, outside ${acc.COOL_HUES}`);
+    }
+  }
+  assert.ok(acc.inHueRange(350, [300, 20]) && !acc.inHueRange(100, [300, 20]), 'hue ranges wrap past 360');
+});
+
+test('nextFreeAccent keeps to a hue range when asked', () => {
+  const e = acc.nextFreeAccent(registry, { hueRange: acc.COOL_HUES });
+  if (e) assert.ok(acc.inHueRange(acc.hueOf(e.dark.accent), acc.COOL_HUES));
+});

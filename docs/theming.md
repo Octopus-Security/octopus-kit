@@ -4,6 +4,11 @@ One set of role tokens (`--o-*`), one accent per app, and a per-user preference
 (mode, accent, density) that every app applies before first paint. `docs/preview.html`
 shows all of it; open it directly in a browser.
 
+**Accents are cool hues only** (owner, 2026-12-21): greens, teals, blues and violets, OKLCH hue
+140-320 (`COOL_HUES` in `tokens/accents.cjs`; a test holds every app to it). A new app's colour comes
+from `nextFreeAccent(registry, { hueRange: COOL_HUES })`. Light mode may use a darker shade than the
+minimum, which is what lets 29 distinct cool accents fit.
+
 ## What an app links
 
 ```html

@@ -2,377 +2,377 @@
  "budget": {
   "name": "Budget",
   "dark": {
-   "accent": "#42aa65",
-   "hover": "#5ac07a",
+   "accent": "#61c55e",
+   "hover": "#78dc74",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#237626",
-   "hover": "#01610d",
+   "accent": "#0d8114",
+   "hover": "#036a0a",
    "ink": "#ffffff"
   }
  },
  "health": {
   "name": "Health",
   "dark": {
-   "accent": "#28a1c0",
-   "hover": "#46b7d7",
+   "accent": "#53bc8d",
+   "hover": "#6bd3a3",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#046d8c",
-   "hover": "#055871",
+   "accent": "#006443",
+   "hover": "#054e34",
    "ink": "#ffffff"
   }
  },
  "planner": {
   "name": "Planner",
   "dark": {
-   "accent": "#7aa2f7",
-   "hover": "#99bafd",
+   "accent": "#20c0ce",
+   "hover": "#45d7e5",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#4f4dcc",
-   "hover": "#3e36b4",
+   "accent": "#044b52",
+   "hover": "#02373c",
    "ink": "#ffffff"
   }
  },
  "pass": {
   "name": "Passwords",
   "dark": {
-   "accent": "#9e9077",
-   "hover": "#b4a58c",
+   "accent": "#a99dc6",
+   "hover": "#bfb3dd",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#7a6d5c",
-   "hover": "#665949",
+   "accent": "#483c60",
+   "hover": "#362a4c",
    "ink": "#ffffff"
   }
  },
  "xmpp": {
   "name": "Messenger",
   "dark": {
-   "accent": "#8bccfd",
-   "hover": "#b9e0ff",
+   "accent": "#96cbbb",
+   "hover": "#ace2d1",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#0165af",
-   "hover": "#03518e",
+   "accent": "#235649",
+   "hover": "#0c4337",
    "ink": "#ffffff"
   }
  },
  "cortex": {
   "name": "Cortex",
   "dark": {
-   "accent": "#c96442",
-   "hover": "#e17a57",
+   "accent": "#8899e3",
+   "hover": "#9daffb",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#ac5442",
-   "hover": "#953f2e",
+   "accent": "#5b6ab0",
+   "hover": "#48569a",
    "ink": "#ffffff"
   }
  },
  "shopper": {
   "name": "Shopper",
   "dark": {
-   "accent": "#9db240",
-   "hover": "#b3c958",
+   "accent": "#c682f2",
+   "hover": "#d89fff",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#5a6c00",
-   "hover": "#485702",
+   "accent": "#9450bc",
+   "hover": "#7f3aa5",
    "ink": "#ffffff"
   }
  },
  "kitchen": {
   "name": "Kitchen",
   "dark": {
-   "accent": "#ff8a5b",
-   "hover": "#ffaf90",
+   "accent": "#b5bae4",
+   "hover": "#cbd0fb",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#aa5910",
-   "hover": "#8e4808",
+   "accent": "#5c5f85",
+   "hover": "#494b70",
    "ink": "#ffffff"
   }
  },
  "ee": {
   "name": "Electronics",
   "dark": {
-   "accent": "#c48b00",
-   "hover": "#dba12f",
+   "accent": "#b2a7e6",
+   "hover": "#c8bdfe",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#865802",
-   "hover": "#6c4703",
+   "accent": "#5b4f87",
+   "hover": "#483c72",
    "ink": "#ffffff"
   }
  },
  "media": {
   "name": "Media",
   "dark": {
-   "accent": "#d0ca52",
-   "hover": "#e7e16a",
+   "accent": "#b493dd",
+   "hover": "#caa9f4",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#7e6f00",
-   "hover": "#675b06",
+   "accent": "#8060a6",
+   "hover": "#6c4c90",
    "ink": "#ffffff"
   }
  },
  "edm": {
   "name": "EDM",
   "dark": {
-   "accent": "#bd71c0",
-   "hover": "#d486d7",
+   "accent": "#a7cae1",
+   "hover": "#bde1f8",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#8e4087",
-   "hover": "#782b72",
+   "accent": "#3c5b6f",
+   "hover": "#29485b",
    "ink": "#ffffff"
   }
  },
  "mma": {
   "name": "MMA",
   "dark": {
-   "accent": "#e5484d",
-   "hover": "#fe6062",
+   "accent": "#98b5fe",
+   "hover": "#b8cdfe",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#b4144e",
-   "hover": "#94073e",
+   "accent": "#354b8b",
+   "hover": "#243775",
    "ink": "#ffffff"
   }
  },
  "games": {
   "name": "Games",
   "dark": {
-   "accent": "#c3baff",
-   "hover": "#dad5ff",
+   "accent": "#56acc4",
+   "hover": "#6dc2db",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#63569e",
-   "hover": "#504288",
+   "accent": "#085668",
+   "hover": "#024250",
    "ink": "#ffffff"
   }
  },
  "math": {
   "name": "Math",
   "dark": {
-   "accent": "#20bcf1",
-   "hover": "#64d1fe",
+   "accent": "#37cda0",
+   "hover": "#55e4b6",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#0176a8",
-   "hover": "#07618a",
+   "accent": "#054c38",
+   "hover": "#023728",
    "ink": "#ffffff"
   }
  },
  "science": {
   "name": "Science",
   "dark": {
-   "accent": "#05dfe7",
-   "hover": "#42f7fe",
+   "accent": "#8cae97",
+   "hover": "#a2c4ad",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#0e7b82",
-   "hover": "#04656b",
+   "accent": "#567661",
+   "hover": "#43624e",
    "ink": "#ffffff"
   }
  },
  "tools": {
   "name": "Tools",
   "dark": {
-   "accent": "#dd9231",
-   "hover": "#f5a84b",
+   "accent": "#a49dfd",
+   "hover": "#bbb8ff",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#936621",
-   "hover": "#7e5200",
+   "accent": "#6055ae",
+   "hover": "#4d4097",
    "ink": "#ffffff"
   }
  },
  "blog": {
   "name": "Blog",
   "dark": {
-   "accent": "#ffa4cf",
-   "hover": "#ffcae1",
+   "accent": "#58a4eb",
+   "hover": "#75bafd",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#a2567c",
-   "hover": "#8c4268",
+   "accent": "#2372b6",
+   "hover": "#005d9f",
    "ink": "#ffffff"
   }
  },
  "code": {
   "name": "Code",
   "dark": {
-   "accent": "#35c2b0",
-   "hover": "#53d9c6",
+   "accent": "#88c192",
+   "hover": "#9ed8a8",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#0b7363",
-   "hover": "#005d50",
+   "accent": "#376e44",
+   "hover": "#225a31",
    "ink": "#ffffff"
   }
  },
  "business": {
   "name": "Business",
   "dark": {
-   "accent": "#9fa9b8",
-   "hover": "#b5bfce",
+   "accent": "#50ab9b",
+   "hover": "#67c1b1",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#5c6372",
-   "hover": "#49505e",
+   "accent": "#137b6d",
+   "hover": "#086559",
    "ink": "#ffffff"
   }
  },
  "marketing": {
   "name": "Marketing",
   "dark": {
-   "accent": "#e0457b",
-   "hover": "#f95d90",
+   "accent": "#91add1",
+   "hover": "#a7c3e8",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#c13686",
-   "hover": "#a91a71",
+   "accent": "#567092",
+   "hover": "#435c7d",
    "ink": "#ffffff"
   }
  },
  "ecom": {
   "name": "Shop",
   "dark": {
-   "accent": "#92b3ff",
-   "hover": "#b4cbfe",
+   "accent": "#7db6be",
+   "hover": "#93ccd5",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#4a6bc2",
-   "hover": "#3756ab",
+   "accent": "#3f777f",
+   "hover": "#2a636b",
    "ink": "#ffffff"
   }
  },
  "author": {
   "name": "Author",
   "dark": {
-   "accent": "#d595ee",
-   "hover": "#e8afff",
+   "accent": "#0d98cf",
+   "hover": "#36aee6",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#9257ab",
-   "hover": "#7d4295",
+   "accent": "#015e83",
+   "hover": "#004a68",
    "ink": "#ffffff"
   }
  },
  "dash": {
   "name": "Dash",
   "dark": {
-   "accent": "#9d8ff7",
-   "hover": "#b3aafd",
+   "accent": "#6ed6ea",
+   "hover": "#8eecff",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#7f54d6",
-   "hover": "#6b3dbe",
+   "accent": "#016d7d",
+   "hover": "#035764",
    "ink": "#ffffff"
   }
  },
  "studio": {
   "name": "Studio",
   "dark": {
-   "accent": "#a691d5",
-   "hover": "#bca7ec",
+   "accent": "#17cafc",
+   "hover": "#81dcff",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#7964a4",
-   "hover": "#65508e",
+   "accent": "#017797",
+   "hover": "#07617b",
    "ink": "#ffffff"
   }
  },
  "school": {
   "name": "School",
   "dark": {
-   "accent": "#e7768a",
-   "hover": "#fd8ea0",
+   "accent": "#7aaafe",
+   "hover": "#9fc2fd",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#b54960",
-   "hover": "#9d334d",
+   "accent": "#3560ae",
+   "hover": "#224b97",
    "ink": "#ffffff"
   }
  },
  "coach": {
   "name": "Coach",
   "dark": {
-   "accent": "#e56fe3",
-   "hover": "#fd86fb",
+   "accent": "#6eb9f1",
+   "hover": "#93cffd",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#b13cb0",
-   "hover": "#9a229a",
+   "accent": "#01466d",
+   "hover": "#003351",
    "ink": "#ffffff"
   }
  },
  "it": {
   "name": "IT Support",
   "dark": {
-   "accent": "#2f80fc",
-   "hover": "#599aff",
+   "accent": "#addcd6",
+   "hover": "#c3f3ed",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#1469e4",
-   "hover": "#0355c3",
+   "accent": "#3e6a65",
+   "hover": "#2a5651",
    "ink": "#ffffff"
   }
  },
  "fab": {
   "name": "Fab",
   "dark": {
-   "accent": "#799668",
-   "hover": "#8eac7d",
+   "accent": "#d594ec",
+   "hover": "#e8aefd",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#5b764a",
-   "hover": "#486237",
+   "accent": "#874a9c",
+   "hover": "#723586",
    "ink": "#ffffff"
   }
  },
  "auto": {
   "name": "Auto",
   "dark": {
-   "accent": "#748cba",
-   "hover": "#89a2d1",
+   "accent": "#1fe0db",
+   "hover": "#4af8f2",
    "ink": "#0b0d10"
   },
   "light": {
-   "accent": "#576e9a",
-   "hover": "#445a84",
+   "accent": "#006360",
+   "hover": "#064d4b",
    "ink": "#ffffff"
   }
  }

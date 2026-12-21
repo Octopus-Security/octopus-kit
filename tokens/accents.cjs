@@ -115,6 +115,21 @@ function candidates() {
 // is full (no candidate clears minDeltaE + margin). Deterministic: same input, same answer.
 //   existing: a registry object (slug -> entry); default is the committed registry.
 //   opts.hue: prefer the free colour nearest this hue (degrees) among those that qualify.
+//   opts.hueRange: [from, to] in OKLCH degrees; only hues inside it qualify (wraps past 360 when from > to).
+//     The suite uses cool hues (owner, 2026-12-21): COOL_HUES below.
+// The suite's colour family: greens, teals, blues and violets, no reds, oranges, yellows or pinks
+// (owner, 2026-12-21: "the pink in school is a little rough with the grey ... use cooler colors suite wide").
+// test/tokens-accents.test.js holds every accent to it.
+const COOL_HUES = [140, 320];
+function inHueRange(h, [from, to]) {
+  return from <= to ? h >= from && h <= to : h >= from || h <= to;
+}
+function hueOf(hex) {
+  const [, a, b] = color.toOklab(hex);
+  const h = (Math.atan2(b, a) * 180) / Math.PI;
+  return h < 0 ? h + 360 : h;
+}
+
 function nextFreeAccent(existing = registry, opts = {}) {
   const used = { dark: [], light: [] };
   for (const e of Object.values(existing)) {
@@ -135,6 +150,7 @@ function nextFreeAccent(existing = registry, opts = {}) {
     for (const x of usedLab.dark) m = Math.min(m, dist(dLab, x));
     for (const x of usedLab.light) m = Math.min(m, dist(lLab, x));
     if (m < need) continue;
+    if (opts.hueRange && !inHueRange(h, opts.hueRange)) continue;
     let score = m;
     if (opts.hue !== undefined) {
       const dh = Math.abs(((h - opts.hue + 540) % 360) - 180);
@@ -146,4 +162,4 @@ function nextFreeAccent(existing = registry, opts = {}) {
   return makeEntry(opts.name || '', best.dark, best.light);
 }
 
-module.exports = { registry, load, validate, makeEntry, nextFreeAccent, THRESHOLDS, semantic, bg };
+module.exports = { registry, load, validate, makeEntry, nextFreeAccent, THRESHOLDS, semantic, bg, COOL_HUES, inHueRange, hueOf };
