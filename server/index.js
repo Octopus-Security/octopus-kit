@@ -37,6 +37,7 @@ const api = {
   brand,
   secureHeaders: safeguards.secureHeaders,
   idleTimeout: safeguards.idleTimeout,
+  tokenIssuedAt: safeguards.tokenIssuedAt,
   safeError: safeguards.safeError,
   auditLine: safeguards.auditLine,
   sqlitePragmas: sqlite.sqlitePragmas,

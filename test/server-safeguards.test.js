@@ -58,13 +58,28 @@ test('idleTimeout with a sign-in time: an expired window cannot be reopened with
   const marker = cookieOf(late.r); assert.match(marker, /^o_idle=x\d+\./, 'the expiry is kept, not cleared');
   // the next request with the expiry marker is still refused: before the fix it started a new window
   const again = call(signIn, marker, 'POST'); assert.equal(again.n, false);
-  // dropping the cookie does not reset the clock either: it counts from the sign-in
-  const noCookie = call(signIn, undefined); assert.equal(noCookie.n, false);
-  const garbled = call(signIn, 'o_idle=garbage'); assert.equal(garbled.n, false);
-  // a forged marker or a forged fresh stamp is not honoured
-  const forged = call(signIn, `o_idle=${t}.AAAA`); assert.equal(forged.n, false);
+  assert.match(late.r.cookies.at(-1), /Max-Age=691200/, 'the expiry survives closing the browser');
+  // a forged marker cannot sign anyone out, and a forged stamp is only a missing one
+  assert.ok(call(signIn, 'o_idle=x99999999999999.AAAA').n);
   // a sign-in newer than the expiry starts a fresh window
   t += 5_000; const fresh = call(t, marker); assert.ok(fresh.n, 'signing in again works');
+});
+
+test('idleTimeout: the first visit starts a window however old the sign-in is', () => {
+  const t = 1_700_000_000_000; let expired = 0;
+  const m = kit.idleTimeout({ idleMs: 60_000, secret: 's', now: () => t, onExpire: () => { expired++; } });
+  for (const cookie of [undefined, 'o_idle=garbage', 'other=1']) {
+    const r = res(); let n = false;
+    m({ user: { username: 'a', iat: t / 1000 - 6 * 86400 }, headers: { cookie }, secure: true }, r, () => { n = true; });
+    assert.ok(n, String(cookie)); assert.match(r.cookies[0], /^o_idle=\d+\./);
+  }
+  assert.equal(expired, 0);
+});
+
+test('tokenIssuedAt reads iat and never throws', () => {
+  const jwt = p => `h.${Buffer.from(JSON.stringify(p)).toString('base64url')}.s`;
+  assert.equal(kit.tokenIssuedAt(jwt({ iat: 1700000000 })), 1700000000000);
+  for (const bad of [null, undefined, '', 'x', 'a.b.c', jwt({}), jwt({ iat: 'soon' })]) assert.equal(kit.tokenIssuedAt(bad), null);
 });
 
 test('safeError drops the message, which may quote client data', () => {
