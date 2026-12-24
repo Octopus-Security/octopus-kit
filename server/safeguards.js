@@ -44,18 +44,32 @@ function readCookie(header, name) {
   return null;
 }
 
+// How long an expiry is remembered: longer than a sign-in lasts (7 days).
+const MARK_SECONDS = 8 * 24 * 60 * 60;
+
+/** When a JWT was issued, in ms, or null. Reads only: the caller has already verified the token. */
+function tokenIssuedAt(token) {
+  try {
+    const { iat } = JSON.parse(Buffer.from(String(token).split('.')[1], 'base64url').toString('utf8'));
+    return Number.isFinite(iat) ? iat * 1000 : null;
+  } catch { return null; }
+}
+
 /**
  * Place AFTER the middleware that sets req.user and BEFORE the routes. `secret` should come from the
  * environment; without one a random per-process secret is used, so a restart invalidates every
  * "last seen" cookie.
  *
  * `issuedAt(req)` is when this sign-in happened, in ms (default: the session's JWT `iat`, from
- * `req.user.iat` in seconds). When it is known, an expired window can only be reopened by a sign-in
- * NEWER than the expiry: the expiry is kept in a signed cookie rather than cleared, and a missing or
- * garbled cookie counts from the sign-in time, not from now. Before 2026-12-23 the expiry cleared the
- * cookie and the next request started a fresh window, so any request after expiry (a no-script POST,
- * or simply a second click) undid the logoff. Without `issuedAt` the old behaviour remains: a request
- * with no valid cookie starts a window, which bounds an unattended browser only.
+ * `req.user.iat` in seconds; an app that keeps only the token passes `req => tokenIssuedAt(token)`).
+ * When it is known, an expired window can only be reopened by a sign-in NEWER than the expiry: the
+ * expiry is kept in a signed cookie that outlives the browser session, so a second click, a no-script
+ * POST or a restarted browser cannot undo the logoff.
+ *
+ * A request with NO valid cookie starts a window, however old the sign-in is. Sign-ins last days and
+ * are shared by every app, so counting from the sign-in signed people out of everything the first time
+ * they opened this app (owner, 2026-12-24). It bounds an unattended browser; it is not a defence
+ * against someone who already holds the session and edits its cookies.
  */
 function idleTimeout({
   idleMs = 15 * 60 * 1000, secret, cookie = 'o_idle', now = Date.now, refreshMs = 30 * 1000,
@@ -69,7 +83,7 @@ function idleTimeout({
   const clear = (req, res) => res.append('Set-Cookie', `${cookie}=; Max-Age=0; ${flags(req)}`);
   const stamp = (req, res, user, t) => res.append('Set-Cookie', `${cookie}=${t}.${sign(user, t)}; ${flags(req)}`);
   // "x<ts>": the window expired at ts. Signed like a stamp, so it cannot be forged or moved.
-  const mark = (req, res, user, t) => res.append('Set-Cookie', `${cookie}=x${t}.${sign(user, `x${t}`)}; ${flags(req)}`);
+  const mark = (req, res, user, t) => res.append('Set-Cookie', `${cookie}=x${t}.${sign(user, `x${t}`)}; Max-Age=${MARK_SECONDS}; ${flags(req)}`);
   const valid = (user, ts, mac) => !!mac && mac.length === sign(user, ts).length
     && crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(sign(user, ts)));
   return function idleTimeoutMiddleware(req, res, next) {
@@ -97,8 +111,7 @@ function idleTimeout({
         return next();
       }
     }
-    // No valid cookie: count from the sign-in when it is known, so dropping the cookie never resets the clock.
-    if (iss != null && t - iss > idleMs) return expire(t);
+    // No valid cookie: first use here, or IDLE_SECRET changed. A new window, never a logoff.
     stamp(req, res, user, t);
     return next();
   };
@@ -117,4 +130,4 @@ function auditLine({ actor, action, target = null, ok = true }, log = console.lo
   log(`[audit] ${JSON.stringify({ at: new Date(now()).toISOString(), actor, action, target, ok })}`);
 }
 
-module.exports = { secureHeaders, idleTimeout, safeError, auditLine, readCookie };
+module.exports = { secureHeaders, idleTimeout, tokenIssuedAt, safeError, auditLine, readCookie };

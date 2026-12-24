@@ -187,7 +187,7 @@ revalidation otherwise. Use it only where references are stamped.
 
 ## Safeguards (health and client data)
 
-`secureHeaders`, `idleTimeout`, `safeError`, `auditLine` (`server/safeguards.js`): the mechanical
+`secureHeaders`, `idleTimeout`, `tokenIssuedAt`, `safeError`, `auditLine` (`server/safeguards.js`): the mechanical
 half of the HIPAA technical safeguards, for any app holding a person's health or client data. The map,
 status per app and what these do NOT do are in `octopus-vault/compliance/HIPAA.md`.
 
@@ -195,9 +195,13 @@ status per app and what these do NOT do are in `octopus-vault/compliance/HIPAA.m
 app.use(kit.secureHeaders({ noStore: true }));          // before any route
 app.use(identify);                                       // sets req.user
 app.use(kit.idleTimeout({ idleMs: 15 * 60 * 1000, secret: process.env.IDLE_SECRET,
-  onExpire: (req, res) => res.redirect('/logout') }));   // automatic logoff
+  onExpire: (req, res, next) => (req.path === '/logout' ? next() : res.redirect('/logout')) }));   // automatic logoff
 console.error(kit.safeError(err));                       // never err.message for client data
 ```
+
+`idleTimeout`: the first visit starts a window however old the sign-in is. Once a window has expired it stays
+expired until a NEWER sign-in, so let `/logout` through as above or the redirect loops. That needs the sign-in time:
+`req.user.iat`, or `issuedAt: req => kit.tokenIssuedAt(token)` when the app keeps only the token.
 
 The CSP it sends only locks down framing, `<base>`, forms and `<object>`; it deliberately sets no
 `script-src`, so an inline theme-boot tag still runs. Apps that can afford a strict script policy add
