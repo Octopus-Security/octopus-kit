@@ -43,6 +43,30 @@ test('idleTimeout: starts a window, keeps it, expires after idleMs, rejects forg
   const anon = call(null); assert.ok(anon.n); assert.equal(anon.r.cookies.length, 0);
 });
 
+test('idleTimeout with a sign-in time: an expired window cannot be reopened without signing in again', () => {
+  let t = 10_000_000; let expired = 0;
+  const m = kit.idleTimeout({ idleMs: 60_000, secret: 's', now: () => t, onExpire: (q, s) => { expired++; s.status(401).end(); } });
+  const cookieOf = r => r.cookies.at(-1).split(';')[0];
+  const call = (iatMs, cookie, method = 'GET') => { const r = res(); let n = false;
+    m({ method, user: { username: 'a', iat: Math.floor(iatMs / 1000) }, headers: { cookie }, secure: true }, r, () => { n = true; }); return { r, n }; };
+  const signIn = t;
+  const c1 = cookieOf(call(signIn).r);
+  t += 31_000; const busy = call(signIn, c1); assert.ok(busy.n, 'use inside the window keeps it');
+  const c2 = cookieOf(busy.r);
+  t += 61_000;
+  const late = call(signIn, c2, 'POST'); assert.equal(late.n, false); assert.equal(expired, 1);
+  const marker = cookieOf(late.r); assert.match(marker, /^o_idle=x\d+\./, 'the expiry is kept, not cleared');
+  // the next request with the expiry marker is still refused: before the fix it started a new window
+  const again = call(signIn, marker, 'POST'); assert.equal(again.n, false);
+  // dropping the cookie does not reset the clock either: it counts from the sign-in
+  const noCookie = call(signIn, undefined); assert.equal(noCookie.n, false);
+  const garbled = call(signIn, 'o_idle=garbage'); assert.equal(garbled.n, false);
+  // a forged marker or a forged fresh stamp is not honoured
+  const forged = call(signIn, `o_idle=${t}.AAAA`); assert.equal(forged.n, false);
+  // a sign-in newer than the expiry starts a fresh window
+  t += 5_000; const fresh = call(t, marker); assert.ok(fresh.n, 'signing in again works');
+});
+
 test('safeError drops the message, which may quote client data', () => {
   const e = new Error('UNIQUE constraint failed: Client.name = "Jane Doe"'); e.code = 'SQLITE_CONSTRAINT';
   const out = kit.safeError(e);
