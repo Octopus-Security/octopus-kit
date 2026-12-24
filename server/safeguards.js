@@ -47,38 +47,58 @@ function readCookie(header, name) {
 /**
  * Place AFTER the middleware that sets req.user and BEFORE the routes. `secret` should come from the
  * environment; without one a random per-process secret is used, so a restart invalidates every
- * "last seen" cookie and each person simply starts a fresh window (it never extends an old one).
- * A request with no valid cookie starts a window: this bounds an UNATTENDED browser, which is the
- * case the rule names. It is not a defence against someone who already holds the session.
+ * "last seen" cookie.
+ *
+ * `issuedAt(req)` is when this sign-in happened, in ms (default: the session's JWT `iat`, from
+ * `req.user.iat` in seconds). When it is known, an expired window can only be reopened by a sign-in
+ * NEWER than the expiry: the expiry is kept in a signed cookie rather than cleared, and a missing or
+ * garbled cookie counts from the sign-in time, not from now. Before 2026-12-23 the expiry cleared the
+ * cookie and the next request started a fresh window, so any request after expiry (a no-script POST,
+ * or simply a second click) undid the logoff. Without `issuedAt` the old behaviour remains: a request
+ * with no valid cookie starts a window, which bounds an unattended browser only.
  */
 function idleTimeout({
   idleMs = 15 * 60 * 1000, secret, cookie = 'o_idle', now = Date.now, refreshMs = 30 * 1000,
-  userOf = req => req.user && req.user.username, onExpire,
+  userOf = req => req.user && req.user.username,
+  issuedAt = req => (req.user && Number.isFinite(Number(req.user.iat)) ? Number(req.user.iat) * 1000 : null),
+  onExpire,
 } = {}) {
   const key = secret || crypto.randomBytes(32).toString('hex');
   const sign = (user, ts) => crypto.createHmac('sha256', key).update(`${user}\n${ts}`).digest('base64url');
-  const clear = (req, res) => res.append('Set-Cookie', `${cookie}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${req.secure ? '; Secure' : ''}`);
-  const stamp = (req, res, user, t) => res.append('Set-Cookie',
-    `${cookie}=${t}.${sign(user, t)}; Path=/; HttpOnly; SameSite=Lax${req.secure ? '; Secure' : ''}`);
+  const flags = req => `Path=/; HttpOnly; SameSite=Lax${req.secure ? '; Secure' : ''}`;
+  const clear = (req, res) => res.append('Set-Cookie', `${cookie}=; Max-Age=0; ${flags(req)}`);
+  const stamp = (req, res, user, t) => res.append('Set-Cookie', `${cookie}=${t}.${sign(user, t)}; ${flags(req)}`);
+  // "x<ts>": the window expired at ts. Signed like a stamp, so it cannot be forged or moved.
+  const mark = (req, res, user, t) => res.append('Set-Cookie', `${cookie}=x${t}.${sign(user, `x${t}`)}; ${flags(req)}`);
+  const valid = (user, ts, mac) => !!mac && mac.length === sign(user, ts).length
+    && crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(sign(user, ts)));
   return function idleTimeoutMiddleware(req, res, next) {
     const user = userOf(req);
     if (!user) return next();
     const t = now();
+    const iss = issuedAt(req);
+    const expire = (at) => {
+      if (iss == null) clear(req, res); else mark(req, res, user, at);
+      return onExpire ? onExpire(req, res, next) : res.status(401).end();
+    };
     const raw = readCookie(req.headers.cookie, cookie);
     if (raw) {
       const [ts, mac] = raw.split('.');
+      if (ts && ts[0] === 'x' && valid(user, ts, mac)) {
+        const expiredAt = Number(ts.slice(1));
+        if (iss != null && iss > expiredAt) { stamp(req, res, user, t); return next(); } // signed in again
+        if (iss == null) { stamp(req, res, user, t); return next(); }                   // cannot tell: old behaviour
+        return expire(expiredAt);
+      }
       const last = Number(ts);
-      const good = Number.isFinite(last) && mac && mac.length === sign(user, ts).length
-        && crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(sign(user, ts)));
-      if (good) {
-        if (t - last > idleMs) {
-          clear(req, res);
-          return onExpire ? onExpire(req, res, next) : res.status(401).end();
-        }
+      if (Number.isFinite(last) && valid(user, ts, mac)) {
+        if (t - last > idleMs) return expire(t);
         if (t - last > refreshMs) stamp(req, res, user, t);
         return next();
       }
     }
+    // No valid cookie: count from the sign-in when it is known, so dropping the cookie never resets the clock.
+    if (iss != null && t - iss > idleMs) return expire(t);
     stamp(req, res, user, t);
     return next();
   };
