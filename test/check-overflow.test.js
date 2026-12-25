@@ -62,4 +62,43 @@ test('flags text that draws over other text (a squeezed column), and passes the 
   assert.strictEqual(good.status, 0, good.stdout + good.stderr);
 });
 
+test('rule 20: findCrowded reports neighbours closer than 8px, not diagonal or nested ones', async () => {
+  const { findCrowded, MIN_TAP_GAP } = await import(BIN);
+  assert.strictEqual(MIN_TAP_GAP, 8);
+  const box = (sel, left, top, w = 40, h = 44, inside = []) => ({ sel, left, top, right: left + w, bottom: top + h, inside, text: sel });
+  // same row, 4px apart: crowded; 8px apart: fine
+  assert.deepStrictEqual(findCrowded([box('a', 0, 0), box('b', 44, 0)]).map((p) => p.gap), [4]);
+  assert.deepStrictEqual(findCrowded([box('a', 0, 0), box('b', 48, 0)]), []);
+  // stacked, 2px apart: crowded
+  assert.deepStrictEqual(findCrowded([box('a', 0, 0), box('b', 0, 46)]).map((p) => p.gap), [2]);
+  // overlapping boxes: negative gap, still reported
+  assert.ok(findCrowded([box('a', 0, 0), box('b', 20, 0)])[0].gap < 0);
+  // diagonal neighbours never count, however close
+  assert.deepStrictEqual(findCrowded([box('a', 0, 0), box('b', 41, 45)]), []);
+  // one inside the other (a checkbox in its label) is one control
+  assert.deepStrictEqual(findCrowded([box('label', 0, 0, 200), box('input', 4, 4, 20, 20, [0])]), []);
+  // closest first, capped
+  const many = [box('a', 0, 0), box('b', 41, 0), box('c', 83, 0), box('d', 130, 0)];
+  const got = findCrowded(many, 8, 2);
+  assert.strictEqual(got.length, 2);
+  assert.ok(got[0].gap <= got[1].gap);
+});
+
+test('rule 20 in a page: crowded buttons and cut-off text are reported, and fail only with --strict', { skip }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gap-'));
+  const head = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">';
+  const page = (gap, label) => `<!doctype html><html>${head}<body style="margin:16px"><div style="display:flex;gap:${gap}px"><button id="save" style="min-height:44px">Save</button><button id="undo" style="min-height:44px">Undo</button></div><p id="lab" style="width:60px;overflow:hidden;white-space:nowrap">${label}</p></body></html>`;
+  fs.writeFileSync(path.join(dir, 'bad.html'), page(2, 'A label far too long for its box'));
+  fs.writeFileSync(path.join(dir, 'good.html'), page(8, 'Short'));
+  const env = { NODE_PATH: PW };
+  const loose = run(['--widths', '360', pathToUrl(path.join(dir, 'bad.html'))], env);
+  assert.strictEqual(loose.status, 0, loose.stdout + loose.stderr);
+  assert.match(loose.stdout, /crowded button#save \/ button#undo/);
+  assert.match(loose.stdout, /cut off p#lab/);
+  const strict = run(['--strict', '--widths', '360', pathToUrl(path.join(dir, 'bad.html'))], env);
+  assert.strictEqual(strict.status, 1, strict.stdout + strict.stderr);
+  const good = run(['--strict', '--widths', '360', pathToUrl(path.join(dir, 'good.html'))], env);
+  assert.strictEqual(good.status, 0, good.stdout + good.stderr);
+});
+
 function pathToUrl(p) { return 'file://' + p; }

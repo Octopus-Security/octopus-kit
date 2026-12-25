@@ -32,6 +32,7 @@ export const RULES = {
   'grid-auto-track': ['warn', 'a grid with an `auto` track next to a flexible one: the auto track takes its max-content width and can squeeze the other column to 0 (name/detail rows). Place every child in an explicit column, add min-width: 0, or stack on phones'],
   'nowrap-label': ['warn', 'white-space: nowrap on a th/dt label column: in a narrow pane the table gives the labels their full width and squeezes the values to one character a line. Use .o-facts for key/value sheets (rule 16), or let the label wrap'],
   'nowrap': ['warn', 'white-space: nowrap on a text block can force the row wider than the screen; allow it only on short labels'],
+  'fixed-height-clip': ['warn', 'a fixed height with overflow hidden on a text box: when the text wraps on a phone the rest is cut off (rule 20). Use min-height, or say it on purpose with text-overflow: ellipsis / line-clamp and a way to read the rest'],
   'input-font': ['warn', 'input/select/textarea font-size under 16px makes iOS Safari zoom on focus'],
   'tw-fixed': ['warn', 'Tailwind arbitrary width above 300px (w-[Npx] / min-w-[Npx])'],
   'p-body-clip': ['warn', 'no `overflow-x: clip` on body anywhere (kit rule 2)'],
@@ -114,6 +115,14 @@ export function checkCss(text, file, { findings, summary }) {
       add('nowrap-label', off('white-space'), b.sel.split('\n')[0].slice(0, 60));
     if (/white-space\s*:\s*nowrap/.test(b.body) && /(^|[\s,>])(p|li|td|dd|span|a|label|h[1-6]|\.[\w-]*(name|title|desc|text|meta|detail|label|msg)[\w-]*)\s*($|[,:.\s{>])/i.test(b.sel) && !/text-overflow\s*:\s*ellipsis/.test(b.body))
       add('nowrap', off('white-space'), b.sel.split('\n')[0].slice(0, 60));
+    {
+      const h = b.body.match(/(?<![\w-])height\s*:\s*(\d+(?:\.\d+)?)(px|rem|em)\b/);
+      // under 4px is the visually-hidden pattern (screen-reader text), not a box meant to show text
+      if (h && (h[2] === 'px' ? +h[1] : +h[1] * 16) >= 4 && /(?<![\w-])overflow(?:-y)?\s*:\s*(hidden|clip)/.test(b.body) && !/text-overflow\s*:\s*ellipsis|line-clamp/.test(b.body) &&
+          /(^|[\s,>])(p|li|td|dd|span|a|label|button|h[1-6]|\.[\w-]*(name|title|desc|text|meta|detail|label|msg|btn|button|chip|badge|tab|pill|caption)[\w-]*)\s*($|[,:.\s{>])/i.test(b.sel) &&
+          !/icon|avatar|thumb|img|logo|swatch|dot|bar|track|spinner/i.test(b.sel))
+        add('fixed-height-clip', off(h[0]), `${b.sel.split('\n')[0].slice(0, 50)}: ${h[0].trim()}`);
+    }
     if (/(^|[\s,>])(input|select|textarea)\b/.test(b.sel.replace(/:not\([^)]*\)/g, '')) && !/type=["']?(checkbox|radio|range|color|file)/.test(b.sel.replace(/:not\([^)]*\)/g, ''))) {
       const f = b.body.match(/(?<![\w-])font-size\s*:\s*(\d+(?:\.\d+)?)(px|rem|em)/);
       const px = f && (f[2] === 'px' ? +f[1] : +f[1] * 16);

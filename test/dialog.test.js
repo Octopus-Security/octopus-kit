@@ -86,10 +86,10 @@ test('dialog.css: light, dark (media + data-theme), bottom sheet, 44px targets, 
   assert.match(css, /prefers-reduced-motion: no-preference/);
 });
 
-test('package: dialog files are shipped and the version is 0.8.0', () => {
+test('package: dialog files are shipped and the version is 0.9.0', () => {
   const pkg = require('../package.json');
   assert.ok(pkg.files.includes('ui'));
-  assert.equal(pkg.version, '0.8.0');
+  assert.equal(pkg.version, '0.9.0');
   assert.ok(fs.existsSync(path.join(root, 'ui/dialog.js')) && fs.existsSync(path.join(root, 'ui/dialog.css')));
 });
 
