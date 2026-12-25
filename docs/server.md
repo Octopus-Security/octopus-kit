@@ -182,9 +182,10 @@ Lower-level: `checkBoots`, `startServer`, `checkEnvWiring`.
 ## SQLite and static assets
 
 ```js
-const { sqlitePragmas, createUserDbCache, staticOptions, warnIfNotProduction } = require('octopus-kit/server');
+const { sqlitePragmas, syncSafely, createUserDbCache, staticOptions, warnIfNotProduction } = require('octopus-kit/server');
 
 sqlitePragmas(sequelize);                 // before the first query; { wal: false } on a single-file mount
+await syncSafely(sequelize);              // at every start: missing tables, columns and indexes
 const dbs = createUserDbCache((user) => openUserDb(user), { max: 200 });
 await dbs.use(validatedUsername, (db) => db.models.Entry.findAll());   // never closed mid-request
 
@@ -196,6 +197,12 @@ warnIfNotProduction();                    // once, at startup
 and `synchronous=NORMAL` apply to every connection it hands out. WAL writes `-wal` and `-shm` files
 beside the database, so the database must sit in a mounted directory; on a single-file bind mount use `{ wal: false }`
 (only `busy_timeout` is set).
+
+`syncSafely` replaces `sequelize.sync({ alter: true })`, which must not be used on SQLite: it drops and refills every
+table at every start. That cleared the links between Author's citations and essays, and turned a unique rule over two
+columns into one per column, so Budget refused a second paycheck from the same job (found 2026-12-25). `syncSafely`
+never rebuilds a healthy table, repairs one that `alter` damaged (once, in a transaction, every row kept), and logs what
+it did. It does not change an existing column: write that migration by hand.
 
 `createUserDbCache` is an LRU keyed by a key the caller has ALREADY validated; it does no sanitising. Evicted
 instances are closed (`close()` or `sequelize.close()`) only once no `use`/`acquire` still holds them. Pair every

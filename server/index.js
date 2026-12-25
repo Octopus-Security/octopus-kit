@@ -45,6 +45,7 @@ const api = {
   safeError: safeguards.safeError,
   auditLine: safeguards.auditLine,
   sqlitePragmas: sqlite.sqlitePragmas,
+  syncSafely: sqlite.syncSafely,
   createUserDbCache: sqlite.createUserDbCache,
   staticOptions: staticAssets.staticOptions,
   warnIfNotProduction: staticAssets.warnIfNotProduction,
