@@ -56,6 +56,18 @@ test('a nowrap th/dt label column warns nowrap-label (rule 16); an ellipsised on
   assert.ok(!scan({ 'a.css': KIT_ISH + '.kv th{font-weight:500}' }).rules.includes('nowrap-label'));
 });
 
+test('rule 20: a fixed height with overflow hidden on a text box warns fixed-height-clip; min-height, ellipsis, clamp, icons and screen-reader text do not', () => {
+  const has = (css) => scan({ 'a.css': KIT_ISH + css }).rules.includes('fixed-height-clip');
+  assert.ok(has('.card-title{height:40px;overflow:hidden}'));
+  assert.ok(has('.btn{height:2.5rem;overflow-y:hidden}'));
+  assert.ok(!has('.card-title{min-height:40px;overflow:hidden}'));
+  assert.ok(!has('.card-title{height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'));
+  assert.ok(!has('.card-title{height:40px;overflow:hidden;-webkit-line-clamp:2}'));
+  assert.ok(!has('.btn-icon{height:40px;overflow:hidden}'));
+  assert.ok(!has('.sr-label{height:1px;overflow:hidden}'));
+  assert.ok(!has('.panel{height:40px;overflow:hidden}'));
+});
+
 test('fixed widths, negative margins, inputs under 16px, 100vh without dvh', () => {
   const r = scan({ 'a.css': '.a{width:480px}.ok{width:480px;max-width:100%}.b{margin-left:-24px}.c{margin:-2px}input{font-size:14px}.d{min-height:100vh}' });
   assert.ok(r.rules.includes('fixed-width'));

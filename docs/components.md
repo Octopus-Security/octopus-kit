@@ -191,3 +191,39 @@ message. `--wrap` lets a long value wrap instead of scrolling.
 </div>
 <script type="module" src="https://kit.octopustechnology.net/v0/blocks/o-copy.js"></script>
 ```
+
+## Page heading and breadcrumb
+
+The top of a content page. Replaces the copies school, science and math each carried (`.school-hero`,
+`.sci-hero`, `.math-hero`, `.school-crumb`). Text sizes are in `em`, so an app with a bigger root size keeps
+the proportions.
+
+```html
+<nav class="o-crumb" aria-label="Back"><a href="/learn">Learn</a><a href="/learn/algebra">Algebra</a></nav>
+<header class="o-hero">
+  <p class="o-hero__eyebrow">Chapter 3</p>
+  <h1 class="o-hero__title">Logarithms</h1>
+  <p class="o-hero__lede">One line on what this page is for.</p>
+</header>
+```
+
+Each crumb link is a full 44px tap target; links after the first get a `/` before them.
+
+## Step number
+
+A round number badge for numbered lesson and chapter rows; `.is-done` fills it with the success colour.
+
+```html
+<a class="o-tile o-tile--row" href="/lesson/3"><span class="o-tile__num is-done">3</span><span class="o-tile__title">Logs</span></a>
+```
+
+## Nav: sticky, and buttons as items
+
+`.o-nav--sticky` keeps the bar at the top while the page scrolls (z-index 100: under dialogs, toasts and the
+shell drawer). In a single-page app the items are `<button class="o-nav__link">`; the kit resets the button
+border, background and font so they look like the links.
+
+```html
+<nav class="o-nav o-nav--sticky"><a class="o-nav__brand" href="/">Math</a>
+  <button class="o-nav__link" aria-current="page">Practice</button><button class="o-nav__link">Progress</button></nav>
+```
