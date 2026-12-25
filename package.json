@@ -1,6 +1,6 @@
 {
   "name": "octopus-kit",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Shared themes, server helpers, app manifest and scaffold for the octopus app suite",
   "license": "MIT",
   "type": "commonjs",
@@ -29,7 +29,8 @@
     "create-octopus-app": "bin/create-octopus-app.mjs",
     "octopus-favicon-pack": "bin/octopus-favicon-pack.mjs",
     "octopus-check-overflow": "bin/octopus-check-overflow.mjs",
-    "octopus-check-layout": "bin/octopus-check-layout.mjs"
+    "octopus-check-layout": "bin/octopus-check-layout.mjs",
+    "octopus-tokenize": "bin/octopus-tokenize.mjs"
   },
   "peerDependencies": {
     "playwright": ">=1.40"

@@ -99,6 +99,35 @@ Colour names that do not map cleanly are the app's own business. If the old name
 both "brand" and "good" (shopper's green is), decide per use as you touch it: brand uses go to
 `var(--o-accent)`, status uses to `var(--o-success)`.
 
+## Literal colours: `octopus-tokenize`
+
+An alias sheet covers the app's variables; the hex written straight into rules is the rest.
+`bin/octopus-tokenize.mjs` moves those onto tokens:
+
+```
+node node_modules/octopus-kit/bin/octopus-tokenize.mjs public/style.css --app ee              # report
+node node_modules/octopus-kit/bin/octopus-tokenize.mjs public/style.css --app ee --write      # rewrite
+node node_modules/octopus-kit/bin/octopus-tokenize.mjs app.css --app ee --keep '^\.bb-'       # leave drawing rules
+```
+
+Each literal goes to the token whose **dark** value is nearest (OKLab), from the tokens that make
+sense for the property: `color` to text, muted, dim and the status colours; `background*` to the
+surfaces; `border*`/`outline*` to border and the greys. A grey never becomes a coloured token or
+the other way round, a paler or deeper shade of a status colour (a pale red error text) is that
+status colour, an alpha becomes `color-mix(... N%, transparent)`, and a dark warm, red or green box
+becomes the status colour mixed into the surface. The app's accent from `accents.json` counts as
+`--o-accent`.
+
+It **keeps** (and lists) what is a decision for a person: rules matching `--keep`, lines with a
+`tokenize-keep` comment, `fill`/`stroke` (usually a drawing; `--svg` to include them), custom
+properties (that is the alias sheet's job), and anything with no token near enough. Read the
+report before `--write`, then look at the page in both themes. A drawing surface that should stay
+dark (a breadboard, a scope) can say so in markup: `data-theme="dark"` on its container gives that
+subtree the dark tokens whatever the page theme is. `--check` exits 1 if anything would change.
+Where the meaning is not in the colour, say so with `--map`: `'#e67e22=warn'` sends one literal to a
+token, and `'success=accent'` sends every result that would be `--o-success`, tints included, to the
+accent (what budget and health need, where the old green is the brand).
+
 ## budget and health: converting
 
 Neither app has CSS variables: `public/theme.css` is about 500 lines of literal hex (`#0d0d0d`
