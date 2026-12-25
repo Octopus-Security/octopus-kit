@@ -55,3 +55,12 @@ test('inside @media, and comments are left as they are', async () => {
   const r = tokenize('/* #fff */\n@media (max-width: 600px){.a{color:#e6e9ef}}');
   assert.strictEqual(r.css, '/* #fff */\n@media (max-width: 600px){.a{color:var(--o-text)}}');
 });
+
+test('--map forces a literal to a token, or renames a token everywhere (tints too)', async () => {
+  const { tokenize } = await load();
+  assert.strictEqual(tokenize('.a{color:#e67e22}', { map: '#e67e22=warn' }).css, '.a{color:var(--o-warn)}');
+  const r = tokenize('.b{color:#3ddc97;background:#162d1e}', { map: 'success=accent' });
+  assert.match(r.css, /color:var\(--o-accent\)/);
+  assert.match(r.css, /background:color-mix\(in srgb, var\(--o-accent\) \d+%, var\(--o-surface\)\)/);
+  assert.throws(() => tokenize('.c{}', { map: 'nonsense' }), /bad --map/);
+});

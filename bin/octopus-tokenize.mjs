@@ -20,6 +20,11 @@
 // a board), or a colour the kit is missing. Dark-only apps go dark-first: the tokens' dark values are what an
 // app written for a dark page was matched against, and the light theme then follows for free.
 //
+// --map overrides the matching where the app means something the distance cannot see:
+//   --map '#2ecc71=accent,#e67e22=warn'   this literal is that token
+//   --map 'success=accent'                every result that would be --o-success (plain or tint) is the accent
+// (in budget and health the old green is the brand colour, so it goes to the accent, not to success).
+//
 // Exit code: 0, or 1 with --check when anything would change (for CI).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -155,8 +160,22 @@ const LITERAL = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g;
 
 // ---- the CSS walk ---------------------------------------------------------------------------------------------
 // Blanks comments (same length, so offsets hold), then walks blocks, keeping the selector of each declaration block.
-export function tokenize(css, { app, keep, svg = false, max = 0.1 } = {}) {
+export function parseMap(spec) {
+  const lit = new Map(), tok = new Map();
+  for (const pair of String(spec || '').split(',').map(x => x.trim()).filter(Boolean)) {
+    const [k, v] = pair.split('=').map(x => x.trim());
+    if (!k || !v) throw new Error(`bad --map entry "${pair}"`);
+    const c = parseColour(k);
+    if (c) lit.set(`${c.r},${c.g},${c.b}`, v.replace(/^--o-/, ''));
+    else tok.set(k.replace(/^--o-/, ''), v.replace(/^--o-/, ''));
+  }
+  return { lit, tok };
+}
+
+export function tokenize(css, { app, keep, svg = false, max = 0.1, map } = {}) {
   const pal = darkPalette(app);
+  const { lit: litMap, tok: tokMap } = parseMap(map);
+  const rename = n => tokMap.get(n) || n;
   const keepRe = keep ? new RegExp(keep) : null;
   const masked = css.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
   const edits = [], kept = [];
@@ -195,12 +214,14 @@ export function tokenize(css, { app, keep, svg = false, max = 0.1 } = {}) {
         const group = groupFor(prop, svg);
         if (group === undefined) { kept.push({ ...where, why: prop.startsWith('--') ? 'custom property' : 'fill/stroke (use --svg)' }); continue; }
         const at = valOff + lit.index, len = lit[0].length;
+        const forced = litMap.get(`${c.r},${c.g},${c.b}`);
+        if (forced) { edits.push({ ...where, at, len, to: replacement(forced, c.a), d: 'map' }); continue; }
         const best = nearest(c, pal, group, max);
         const tinted = (group === GROUPS.background || group === GROUPS.border) && c.a >= 0.999 && (!best || !STATUS.includes(best.name))
           ? tint(c, pal, group === GROUPS.border ? 'border' : 'surface') : null;
-        if (tinted) { edits.push({ ...where, at, len, to: `color-mix(in srgb, var(--o-${tinted.name}) ${tinted.pct}%, var(--o-${tinted.base}))`, d: 'tint' }); continue; }
+        if (tinted) { edits.push({ ...where, at, len, to: `color-mix(in srgb, var(--o-${rename(tinted.name)}) ${tinted.pct}%, var(--o-${tinted.base}))`, d: 'tint' }); continue; }
         if (!best) { kept.push({ ...where, why: 'no token near enough' }); continue; }
-        edits.push({ ...where, at, len, to: replacement(best.name, c.a), d: +best.d.toFixed(3) });
+        edits.push({ ...where, at, len, to: replacement(rename(best.name), c.a), d: +best.d.toFixed(3) });
       }
     }
   }
@@ -216,16 +237,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const flag = n => { const i = args.indexOf(n); return i >= 0 ? (args.splice(i, 1), true) : false; };
   const opt = n => { const i = args.indexOf(n); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
   const write = flag('--write'), check = flag('--check'), svg = flag('--svg'), quiet = flag('--quiet');
-  const app = opt('--app'), keep = opt('--keep'), max = opt('--max');
+  const app = opt('--app'), keep = opt('--keep'), max = opt('--max'), map = opt('--map');
   const files = args;
   if (!files.length || files.some(f => !existsSync(f))) {
-    console.error('usage: octopus-tokenize <file.css>... [--app slug] [--keep selector-regex] [--svg] [--max 0.1] [--write|--check]');
+    console.error('usage: octopus-tokenize <file.css>... [--app slug] [--keep selector-regex] [--svg] [--max 0.1] [--map \'#hex=token,token=token\'] [--write|--check]');
     process.exit(2);
   }
   let changed = 0;
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
-    const r = tokenize(src, { app, keep, svg, max: max ? +max : undefined });
+    const r = tokenize(src, { app, keep, svg, map, max: max ? +max : undefined });
     changed += r.edits.length;
     if (!quiet) {
       for (const e of r.edits) console.log(`${f}:${e.line}  ${e.prop}: ${e.literal} -> ${e.to}  (${e.d})`);

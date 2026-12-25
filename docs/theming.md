@@ -124,6 +124,9 @@ properties (that is the alias sheet's job), and anything with no token near enou
 report before `--write`, then look at the page in both themes. A drawing surface that should stay
 dark (a breadboard, a scope) can say so in markup: `data-theme="dark"` on its container gives that
 subtree the dark tokens whatever the page theme is. `--check` exits 1 if anything would change.
+Where the meaning is not in the colour, say so with `--map`: `'#e67e22=warn'` sends one literal to a
+token, and `'success=accent'` sends every result that would be `--o-success`, tints included, to the
+accent (what budget and health need, where the old green is the brand).
 
 ## budget and health: converting
 
