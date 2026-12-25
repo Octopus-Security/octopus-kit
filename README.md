@@ -38,7 +38,7 @@ node scripts/release.mjs             # dry run of a release (checks and plan onl
 - `server/`: CommonJS, zero runtime dependencies, passed an Express or Fastify app rather than requiring one. `server/index.js` is the export list; one file per helper (`build-stamp`, `app-gate`, `health`, `internal`, `user-data`, `suite`, `llm`, `layout`, `prefs`, `kit-assets`, `sqlite`, `static`, `safeguards`, `testing`). Described in `docs/server.md`.
 - `brand/`: the favicon-pack format and the `brandHead` helper (`docs/brand.md`).
 - `manifest/`: the `octopus.json` app manifest schema and validator (`docs/manifest.md`).
-- `bin/`: command-line tools (`create-octopus-app`, `octopus-favicon-pack`, `octopus-check-layout`, `octopus-check-overflow`).
+- `bin/`: command-line tools (`create-octopus-app`, `octopus-favicon-pack`, `octopus-check-layout`, `octopus-check-overflow`, `octopus-tokenize`: colour literals onto tokens, see docs/theming.md).
 - `templates/`: what `create-octopus-app` writes (`node`, `node-ui`, `static`, `common`), as `.tpl` files.
 - `scripts/`: `build-tokens.mjs`, `build-channel.mjs` (the published browser files), `release.mjs`, `bump-kit.mjs` (moves every consumer's pin), `check-live.mjs`; `scripts/demos/*.html` are the component fragments behind `docs/preview.html`.
 - `channel/`: the Dockerfile, compose file and nginx config of the host that serves the live half.
