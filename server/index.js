@@ -20,6 +20,7 @@ const kitAssets = require('./kit-assets');
 const sqlite = require('./sqlite');
 const staticAssets = require('./static');
 const safeguards = require('./safeguards');
+const userData = require('./user-data');
 const brand = require('../brand');
 
 const api = {
@@ -29,6 +30,9 @@ const api = {
   healthRoutes: health.healthRoutes,
   requireInternalSecret: internal.requireInternalSecret,
   serviceUser: internal.serviceUser,
+  userData: userData.userData,
+  ownedRows: userData.ownedRows,
+  dumpDatabase: userData.dumpDatabase,
   createSuite: suite.createSuite,
   createLlm: llm.createLlm,
   layout,

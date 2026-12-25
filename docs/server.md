@@ -96,6 +96,25 @@ kit.serviceUser(req, { defaultUser: 'owner' })
 - Sets `req.serviceCall = true`. `serviceUser` honours `X-Service-User` **only then** (otherwise `null`), validates the
   name against auth's registration shape and throws `statusCode: 400` on a bad one rather than quietly using the default.
 
+## User data: export and delete
+
+`userData({ slug, authUrl, exportData, deleteData })` (`server/user-data.js`) answers `POST /api/user-data`,
+the one route behind **Your data** on the Account page. Auth sends a ticket made for one person, one app and
+one action; it works once and lives a minute. The app gives the ticket back to auth to learn who and what.
+Nothing is read from the request itself, and with no ticket, a bad ticket or no auth it does nothing.
+
+```js
+const { userData, ownedRows } = require('octopus-kit/server');
+app.post('/api/user-data', userData({ slug: 'shopper', authUrl: AUTH_URL, ...ownedRows([Recipe, PCBuild]) }));
+```
+
+- Mount it before the login check and the app gate: the caller is a server, and a person whose access was
+  taken away may still have data here.
+- `ownedRows(models, { column, by, omit })`: one shared database, rows marked with an owner. Children first.
+- `dumpDatabase(sequelize)`: one database file per person. Delete by closing the handle and removing the file.
+- Cover **every** place the app keeps something about a person: uploads, shared files, a second database.
+- Then add the app to `data-apps.json` in octopus-auth. Until then the Account page says it is not ready there.
+
 ## Suite: optional integration
 
 ```js
