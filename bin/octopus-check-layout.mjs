@@ -25,6 +25,7 @@ export const RULES = {
   'viewport-cover': ['error', 'viewport meta must be exactly width=device-width, initial-scale=1, viewport-fit=cover'],
   'viewport-zoom': ['error', 'viewport meta blocks zoom (maximum-scale / user-scalable=no) or fixes a width'],
   'break-all': ['error', 'word-break: break-all splits words mid-letter; use overflow-wrap: anywhere on the one element that needs it'],
+  'native-check': ['error', 'a checkbox or radio the browser draws itself: link the kit base.css, or give input[type=checkbox] and input[type=radio] `appearance: none` and your own look'],
   'vh-no-dvh': ['warn', '100vh without 100dvh in the same file: the phone URL bar covers the bottom'],
   'neg-margin': ['warn', 'negative margin can pull a block over its neighbour at 320px'],
   'fixed-width': ['warn', 'fixed width/min-width above 300px; use min(Npx, 100%), minmax(0, 1fr) or flex-wrap'],
@@ -129,6 +130,12 @@ export function checkCss(text, file, { findings, summary }) {
       if (f && px >= 16 && (b.inMedia || /!important/.test(b.body))) summary.input16 = true;
       if (f && px < 16) add('input-font', off(f[0]), `${b.sel.split('\n')[0].slice(0, 50)}: ${f[0]}`);
     }
+    // Boxes: does this sheet draw them itself, or hand them back to the browser?
+    if (/\[type=["']?(checkbox|radio)/.test(b.sel.replace(/:not\([^)]*\)/g, ''))) {
+      const ap = b.body.match(/(?<![\w-])appearance\s*:\s*([\w-]+)/);
+      if (ap && ap[1] === 'none') for (const k of ['checkbox', 'radio']) if (new RegExp(`type=["']?${k}`).test(b.sel)) (summary.drawn ||= {})[k] = true;
+      if (ap && ap[1] !== 'none' && !b.inMedia) add('native-check', off(ap[0]), b.sel.split('\n')[0].slice(0, 60));
+    }
     // project-level signals
     const s = b.sel.replace(/\s+/g, ' ');
     // hidden is stricter than clip (a full-screen app that never scrolls the page, e.g. a DAW): both keep the page from scrolling sideways.
@@ -139,6 +146,17 @@ export function checkCss(text, file, { findings, summary }) {
     if (/\b(img|video|svg)\b/.test(s) && /max-width\s*:\s*100%/.test(b.body)) summary.mediaMax = true;
   }
   if (/100dvh/.test(t)) summary.dvh = true;
+}
+
+/** First visible checkbox and radio in a source file: { checkbox: line, radio: line }. A box hidden by class or attribute is a mechanism, not a control. */
+function boxesIn(text) {
+  const out = {};
+  for (const m of text.matchAll(/<input\b(?:[^>"'`]|"[^"]*"|'[^']*'|`[^`]*`)*>/g)) {
+    const t = m[0].match(/\btype=\\?["'](checkbox|radio)\\?["']/);
+    if (!t || out[t[1]] || /\bhidden\b|o-shell__toggle|sr-only|layout-ok: native-check/.test(m[0])) continue;
+    out[t[1]] = lineOf(text, m.index);
+  }
+  return out;
 }
 
 export function checkTemplate(text, file, { findings, summary = {} }) {
@@ -180,6 +198,16 @@ export function checkDir(dir) {
   const SRC_EXT = new Set([...TPL_EXT, '.js', '.mjs', '.cjs', '.ts']);
   const kit = (() => { try { return walk(dir).some((f) => SRC_EXT.has(path.extname(f)) && /(\bui\/base\.css|\/v0\/base\.css)/.test(fs.readFileSync(f, 'utf8'))); } catch { return false; } })();
   summary.kit = kit;
+  if (!kit) {
+    const missing = ['checkbox', 'radio'].filter((k) => !(summary.drawn || {})[k]);
+    for (const f of missing.length ? walk(dir) : []) {
+      if (!SRC_EXT.has(path.extname(f))) continue;
+      let t; try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
+      if (t.length > 2e6) continue;
+      const found = boxesIn(t);
+      for (const k of missing) if (found[k]) findings.push({ file: path.relative(dir, f), line: found[k], rule: 'native-check', severity: 'error', message: RULES['native-check'][1] + ` [${k}]` });
+    }
+  }
   // A phone-only (or !important) 16px rule for inputs overrides the smaller sizes the same sheets set elsewhere.
   if (summary.input16) for (let i = findings.length - 1; i >= 0; i--) if (findings[i].rule === 'input-font') findings.splice(i, 1);
   if (stats.css + stats.templates > 0 && !kit) {
