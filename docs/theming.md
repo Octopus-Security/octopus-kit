@@ -57,7 +57,9 @@ URL-encoded JSON, and nothing in it is sensitive:
   It never throws and never touches the page beyond those attributes and three properties.
 - Text size changes the root font size, so only sizes in `rem` or `em` follow it. **Write new
   sizes in `rem`**, fonts as `var(--o-font-sans)` and corners as `var(--o-radius-*)`; an app that
-  hard-codes `px` keeps its look there. What each word means is in `tokens.json` under `look`.
+  hard-codes `px` keeps its look there. An app with its own root size writes
+  `html { font-size: calc(112.5% * var(--o-text-scale, 1)); }`, and one with its own font writes
+  `font-family: var(--o-font-pick, <its own fonts>)`: `--o-font-pick` exists only when a person picked one. What each word means is in `tokens.json` under `look`.
 - An app with an older kit ignores the fields it does not know.
 - A user-chosen hex is the user's responsibility for contrast; the registry accents are the
   ones checked.

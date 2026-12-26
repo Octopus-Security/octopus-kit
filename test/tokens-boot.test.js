@@ -132,6 +132,12 @@ test('text size, font and corners: only words on the list, and every word has a 
   }
 });
 
+test('the root size gives way to an app that sets its own, which can use the scale', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tokens', 'tokens.css'), 'utf8');
+  assert.ok(css.includes(':where(html[data-text]) { font-size: calc(100% * var(--o-text-scale, 1)); }'));
+  assert.doesNotMatch(css, /^html\[data-text[^{]*\{[^}]*font-size/m);
+});
+
 test('the text size rule in base.css never beats an app that sets its own body size', () => {
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'ui', 'base.css'), 'utf8');
   assert.match(css, /^:where\(html\[data-text\]\) body \{ font-size: 0\.9375rem; \}$/m);
