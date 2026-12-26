@@ -13,3 +13,13 @@ test('rewriteDep handles tarball and github: forms and leaves other deps alone',
   assert.ok(rewriteDep(b, 'v0.2.0').includes('codeload.github.com'));
   assert.equal(rewriteDep('{"dependencies":{"express":"^4"}}', 'v0.2.0'), null);
 });
+
+test('an app pinned to a commit is seen and moved too, to a tag or to another commit', async () => {
+  const { rewriteDep, currentTag, TARBALL } = await load();
+  const old = '89fa6e1681c1ac1808974f591218f048b2689114', next = 'de8363387f4dcc6c7936930a12d56513f8ac023b';
+  const a = `{"dependencies":{"octopus-kit":"https://codeload.github.com/Octopus-Security/octopus-kit/tar.gz/${old}"}}`;
+  assert.equal(currentTag(a), old);
+  assert.equal(currentTag(rewriteDep(a, next)), next);
+  assert.ok(rewriteDep(a, next).includes(`/tar.gz/${next}"`));
+  assert.ok(rewriteDep(a, 'v0.8.0').includes(TARBALL('v0.8.0')) && TARBALL('v0.8.0').endsWith('/refs/tags/v0.8.0'));
+});
