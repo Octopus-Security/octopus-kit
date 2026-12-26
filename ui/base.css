@@ -18,8 +18,9 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-/* A person picked a text size: 15px in rem follows it. Only then, or an app with its own root size would change. */
-html[data-text] body { font-size: 0.9375rem; }
+/* A person picked a text size: 15px in rem follows it. Only then, or an app with its own root size would change.
+   :where keeps it as weak as `body` above, so an app's own body size still wins. */
+:where(html[data-text]) body { font-size: 0.9375rem; }
 h1, h2, h3, h4, h5, h6 { margin: 0 0 var(--o-space-3); line-height: 1.25; font-weight: 600; }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.4rem; }

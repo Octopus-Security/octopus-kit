@@ -131,3 +131,9 @@ test('text size, font and corners: only words on the list, and every word has a 
     for (const bad of [words[0], 'nope', 5, ['large'], '"><x']) assert.equal(run(prefs({ v: 1, [k]: bad })).attrs[`data-${k}`], undefined);
   }
 });
+
+test('the text size rule in base.css never beats an app that sets its own body size', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'ui', 'base.css'), 'utf8');
+  assert.match(css, /^:where\(html\[data-text\]\) body \{ font-size: 0\.9375rem; \}$/m);
+  assert.doesNotMatch(css, /^html\[data-text\] body/m);
+});
