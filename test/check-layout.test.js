@@ -130,3 +130,13 @@ test('native-check: a box the browser draws is an error until the app draws it o
   assert.deepEqual(scan({ 'a.css': KIT_ISH, 'c.jsx': 'const A = () => <input type="radio" onChange={() => go()} />;' }).rules, ['native-check'], 'jsx too');
   assert.ok(scan({ 'a.css': KIT_ISH + draw + 'input[type="checkbox"] { appearance: auto; }' }).rules.includes('native-check'), 'giving it back to the browser');
 });
+
+test('native-dialog: a browser pop-up in a page or browser script is an error, a server function of that name is not', () => {
+  const rules = (files) => scan({ 'a.css': KIT_ISH, ...files }).rules.filter((r) => r === 'native-dialog').length;
+  assert.equal(rules({ 'views/a.ejs': '<button onclick="return confirm(\'Delete?\')">x</button>' }), 1);
+  assert.equal(rules({ 'client/a.jsx': 'if (!window.confirm(ask)) return;\nconst n = window.prompt("Name");' }), 2);
+  assert.equal(rules({ 'public/a.js': 'alert(`x`);' }), 1);
+  assert.equal(rules({ 'server/bot.js': "alert('to the admins');", 'public/b.js': "const alert = m => toast(m); alert('mine');" }), 0, 'their own functions');
+  assert.equal(rules({ 'public/a.js': "// window.confirm('x')\n/* alert('x') */\noDialog.confirm({ title: 'x' });\nawait confirm(payload);" }), 0, 'comments, the kit, a local function handed a value');
+  assert.equal(rules({ 'public/a.js': "// layout-ok: native-dialog\nwindow.confirm('x');" }), 0, 'on purpose');
+});

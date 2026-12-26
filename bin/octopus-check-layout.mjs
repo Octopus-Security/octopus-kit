@@ -26,6 +26,7 @@ export const RULES = {
   'viewport-zoom': ['error', 'viewport meta blocks zoom (maximum-scale / user-scalable=no) or fixes a width'],
   'break-all': ['error', 'word-break: break-all splits words mid-letter; use overflow-wrap: anywhere on the one element that needs it'],
   'native-check': ['error', 'a checkbox or radio the browser draws itself: link the kit base.css, or give input[type=checkbox] and input[type=radio] `appearance: none` and your own look'],
+  'native-dialog': ['error', 'a browser pop-up (confirm, alert, prompt): a browser told to stop them answers no and shows nothing. Use ui/dialog.js (oDialog)'],
   'vh-no-dvh': ['warn', '100vh without 100dvh in the same file: the phone URL bar covers the bottom'],
   'neg-margin': ['warn', 'negative margin can pull a block over its neighbour at 320px'],
   'fixed-width': ['warn', 'fixed width/min-width above 300px; use min(Npx, 100%), minmax(0, 1fr) or flex-wrap'],
@@ -159,6 +160,26 @@ function boxesIn(text) {
   return out;
 }
 
+/**
+ * Lines that open the browser's own pop-up. With `window.` always; a bare confirm('…') only when it is handed text and
+ * the file does not define or import that name itself. Comments do not count.
+ */
+export function popupsIn(text) {
+  const out = [];
+  const t = blank(text).replace(/(^|[\s;{}(,])\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, ' ')).replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+  const lines = text.split('\n');
+  for (const m of t.matchAll(/(?<![\w$.])(window\s*\??\.\s*)?(confirm|alert|prompt)\s*\(\s*(['"`])?/g)) {
+    const [, win, name, quote] = m;
+    if (!win && (!quote || new RegExp(`(function|const|let|var)\\s+${name}\\b|import\\s*\\{[^}]*\\b${name}\\b`).test(t))) continue;
+    const line = lineOf(text, m.index);
+    if (/layout-ok:[^\n]*\bnative-dialog\b/.test((lines[line - 1] || '') + (lines[line - 2] || ''))) continue;
+    out.push({ line, name });
+  }
+  return out;
+}
+/** Code a browser runs: a page, or a script in a folder that is sent to one. A bot's own alert() on the server is not a pop-up. */
+const inBrowser = (rel) => TPL_EXT.has(path.extname(rel)) || (/\.(js|mjs|ts)$/.test(rel) && !/\.d\.ts$/.test(rel) && /(^|\/)(public|static|client|frontend|assets|ui)\//.test(rel));
+
 export function checkTemplate(text, file, { findings, summary = {} }) {
   const add = (rule, idx, extra = '') => findings.push({ file, line: lineOf(text, idx), rule, severity: RULES[rule][0], message: RULES[rule][1] + (extra ? ` [${extra}]` : '') });
   for (const m of text.matchAll(/<meta\b[^>]*name\s*=\s*["']viewport["'][^>]*>/gi)) {
@@ -188,6 +209,13 @@ export function checkDir(dir) {
       checkTemplate(t, rel, { findings, summary });
       for (const sm of t.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) checkCss(sm[1], rel, { findings: [], summary }); // signals only
     }
+  }
+  for (const f of walk(dir)) {
+    const rel = path.relative(dir, f);
+    if (!inBrowser(rel.split(path.sep).join('/'))) continue;
+    let t; try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
+    if (t.length > 2e6) continue;
+    for (const p of popupsIn(t)) findings.push({ file: rel, line: p.line, rule: 'native-dialog', severity: 'error', message: RULES['native-dialog'][1] + ` [${p.name}]` });
   }
   // Project-level: only meaningful when the app has CSS at all, and not satisfied by linking the kit's base.css.
   // Only a page that LINKS base.css gets its rules. Depending on the package is not enough: most apps pin the kit
