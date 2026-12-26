@@ -53,8 +53,8 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 }
 [data-theme="light"] { color-scheme: light; }
 /* Default look for classless controls. :where() has specificity 0, so ANY app class (.o-input, an app's own
-   rule, even a bare `select {}`) wins. Checkbox, radio, range, color, file, hidden and button-like inputs keep
-   their native look. Font size stays with the 16px rule above. */
+   rule, even a bare `select {}`) wins. Checkboxes and radios are drawn below; range, color, file, hidden and
+   button-like inputs keep their native look. Font size stays with the 16px rule above. */
 :where(select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"])) {
   background: var(--o-surface-2);
   color: var(--o-text);
@@ -63,6 +63,42 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
   font: inherit;
 }
 :where(select) option { background: var(--o-surface-2); color: var(--o-text); }
+/* Checkboxes, radios and switches are drawn by us, never by the browser (owner, 2026-12-26). They stay real inputs,
+   so labels, keyboard, forms and screen readers work as before. `:where(input)[type]` has the weight of ONE class:
+   it beats an app's bare `input { … }`, and any class that hides or resizes a box still wins.
+   role="switch" (or .o-switch) turns a checkbox into a slider: use it when the change happens at once.
+   octopus-check-layout fails an app that shows a box without these rules (rule `native-check`). */
+:where(input)[type="checkbox"], :where(input)[type="radio"] {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; flex: none;
+  display: inline-grid; place-content: center; vertical-align: middle;
+  width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; padding: 0;
+  background: var(--o-bg); color: var(--o-accent-ink);
+  border: 1.5px solid var(--o-dim); border-radius: var(--o-radius-sm);
+  cursor: pointer; transition: background-color var(--o-dur) var(--o-ease), border-color var(--o-dur) var(--o-ease);
+}
+:where(input)[type="radio"] { border-radius: 50%; }
+:where(input)[type="checkbox"]::before, :where(input)[type="radio"]::before {
+  content: ""; width: 0.75rem; height: 0.75rem; background: currentColor; transform: scale(0);
+  transition: transform var(--o-dur) var(--o-ease);
+}
+:where(input)[type="checkbox"]::before { clip-path: polygon(14% 47%, 4% 60%, 38% 90%, 97% 19%, 85% 8%, 36% 67%); }
+:where(input)[type="radio"]::before { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+:where(input)[type="checkbox"]:where(:checked, :indeterminate), :where(input)[type="radio"]:where(:checked) { background: var(--o-accent); border-color: var(--o-accent); }
+:where(input)[type="checkbox"]:where(:checked, :indeterminate)::before, :where(input)[type="radio"]:where(:checked)::before { transform: scale(1); }
+:where(input)[type="checkbox"]:where(:indeterminate)::before { clip-path: inset(40% 8%); }
+:where(input)[type="checkbox"]:where(:disabled), :where(input)[type="radio"]:where(:disabled) { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) {
+  :where(input)[type="checkbox"]:where(:hover:not(:disabled)), :where(input)[type="radio"]:where(:hover:not(:disabled)) { border-color: var(--o-accent); }
+}
+:where(input)[type="checkbox"]:where([role="switch"], .o-switch) { place-content: center start; width: 2.5rem; height: 1.5rem; border-radius: 999px; background: var(--o-surface-3); }
+:where(input)[type="checkbox"]:where([role="switch"], .o-switch)::before { width: 1rem; height: 1rem; margin-inline-start: 0.1875rem; border-radius: 50%; clip-path: none; background: var(--o-muted); transform: none; }
+:where(input)[type="checkbox"]:where([role="switch"], .o-switch):where(:checked) { background: var(--o-accent); }
+:where(input)[type="checkbox"]:where([role="switch"], .o-switch):where(:checked)::before { background: var(--o-accent-ink); transform: translateX(1rem); }
+/* High-contrast mode throws our colours away, so there the system draws them. */
+@media (forced-colors: active) {
+  :where(input)[type="checkbox"], :where(input)[type="radio"] { -webkit-appearance: auto; appearance: auto; }
+  :where(input)[type="checkbox"]::before, :where(input)[type="radio"]::before { content: none; }
+}
 ::selection { background: var(--o-accent); color: var(--o-accent-ink); }
 
 /* One focus treatment for everything keyboard-reachable. */

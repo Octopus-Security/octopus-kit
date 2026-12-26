@@ -163,7 +163,9 @@ URL bar moves. `.o-screen--fixed` fixes the height instead (app-like views that 
 
 - `.o-input`, `.o-select`, `.o-textarea`: `font-size: max(16px, 1rem)` so iOS does not zoom on focus; 44px tall (`--o-tap`).
 - `.o-btn` and `.o-nav__link`, `.o-tab`: 44px tall. `.o-btn--sm` and `.o-btn--icon` stay small for a mouse and become 44px under `(pointer: coarse)`.
-- `.o-check`: a label wrapping a checkbox or radio with a full-size hit area.
+- `.o-check`: a label wrapping a checkbox or radio with a full-size hit area. `base.css` draws every checkbox and radio in the theme's colours; the browser's own box is never used (owner's rule, 2026-12-26).
+- **Switch:** `<label class="o-check"><input type="checkbox" role="switch"> Live</label>`. Use it when the change happens at once; use a checkbox when a Save button follows.
+- `octopus-check-layout` fails an app that shows a browser-drawn box (rule `native-check`). An app that does not link `base.css` draws its own with `appearance: none`.
 - Hover styling is inside `@media (hover: hover)`, so a tap never leaves a stuck hover state.
 - `:focus-visible` rings on every control.
 

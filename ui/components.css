@@ -57,8 +57,7 @@
 .o-textarea { min-height: 6rem; resize: vertical; }
 /* Checkbox / radio with a full-size hit area: wrap the input and its text in one label. */
 .o-check { display: flex; align-items: center; gap: var(--o-space-3); min-height: var(--o-tap); cursor: pointer; }
-.o-check > input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--o-accent); }
-@media (pointer: coarse) { .o-check > input { width: 1.5rem; height: 1.5rem; } }
+/* The box itself is drawn in base.css. A switch: <label class="o-check"><input type="checkbox" role="switch"> Live</label> */
 .o-label { display: block; margin-bottom: var(--o-space-1); color: var(--o-muted); font-size: 0.875rem; }
 
 /* ---- Nav ------------------------------------------------------------- */

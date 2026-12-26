@@ -117,3 +117,16 @@ test('overflow hidden on body counts for rule 2 (a full-screen app that never sc
   assert.ok(!scan({ 'a.css': `html,body{overflow:hidden}${css}` }).rules.includes('p-body-clip'));
   assert.ok(!scan({ 'a.css': `body{overflow-x:hidden}${css}` }).rules.includes('p-body-clip'));
 });
+
+test('native-check: a box the browser draws is an error until the app draws it or links the kit', () => {
+  const page = `<html><head>${GOOD_HEAD}</head><label><input name="a" type="checkbox"> A</label></html>`;
+  const draw = 'input[type="checkbox"], input[type="radio"] { -webkit-appearance: none; appearance: none; }';
+  assert.deepEqual(scan({ 'a.css': KIT_ISH, 'v.html': page }).rules, ['native-check']);
+  assert.equal(scan({ 'a.css': KIT_ISH, 'v.html': page }).status, 1);
+  assert.deepEqual(scan({ 'a.css': KIT_ISH + draw, 'v.html': page }).rules, []);
+  assert.deepEqual(scan({ 'v.html': page.replace('</head>', '<link rel="stylesheet" href="/kit/ui/base.css"></head>') }).rules, []);
+  assert.deepEqual(scan({ 'a.css': KIT_ISH + draw.replace('input[type="checkbox"], ', ''), 'v.html': page }).rules, ['native-check'], 'drawing only radios is not enough');
+  assert.deepEqual(scan({ 'a.css': KIT_ISH, 'v.html': page.replace('name="a"', 'hidden') }).rules, [], 'a hidden box is not a control');
+  assert.deepEqual(scan({ 'a.css': KIT_ISH, 'c.jsx': 'const A = () => <input type="radio" onChange={() => go()} />;' }).rules, ['native-check'], 'jsx too');
+  assert.ok(scan({ 'a.css': KIT_ISH + draw + 'input[type="checkbox"] { appearance: auto; }' }).rules.includes('native-check'), 'giving it back to the browser');
+});
