@@ -138,8 +138,8 @@ test('the root size gives way to an app that sets its own, which can use the sca
   assert.doesNotMatch(css, /^html\[data-text[^{]*\{[^}]*font-size/m);
 });
 
-test('the text size rule in base.css never beats an app that sets its own body size', () => {
+test('body text is 15px times the picked scale, whatever root size an app has', () => {
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'ui', 'base.css'), 'utf8');
-  assert.match(css, /^:where\(html\[data-text\]\) body \{ font-size: 0\.9375rem; \}$/m);
-  assert.doesNotMatch(css, /^html\[data-text\] body/m);
+  assert.ok(css.includes('font-size: calc(15px * var(--o-text-scale, 1));'));
+  assert.doesNotMatch(css, /data-text/);
 });
