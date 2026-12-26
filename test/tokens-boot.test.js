@@ -119,3 +119,15 @@ test('inlineTag builds a script, validates the nonce', () => {
     assert.throws(() => inlineTag(bad), TypeError, JSON.stringify(bad));
   }
 });
+
+test('text size, font and corners: only words on the list, and every word has a rule in tokens.css', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tokens', 'tokens.css'), 'utf8');
+  const { TEXTS, FONTS, CORNERS } = require('../server/prefs.js');
+  for (const [k, words] of [['text', TEXTS], ['font', FONTS], ['corners', CORNERS]]) {
+    for (const w of words.slice(1)) {
+      assert.equal(run(prefs({ v: 1, [k]: w })).attrs[`data-${k}`], w);
+      assert.ok(css.includes(`html[data-${k}="${w}"] {`), `${k} ${w}`);
+    }
+    for (const bad of [words[0], 'nope', 5, ['large'], '"><x']) assert.equal(run(prefs({ v: 1, [k]: bad })).attrs[`data-${k}`], undefined);
+  }
+});

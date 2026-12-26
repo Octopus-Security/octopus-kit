@@ -100,3 +100,12 @@
   --o-space-5: 16px;
   --o-space-6: 28px;
 }
+
+html[data-text="small"] { font-size: 93.75%; }
+html[data-text="large"] { font-size: 112.5%; }
+html[data-text="larger"] { font-size: 125%; }
+html[data-font="readable"] { --o-font-sans: "Atkinson Hyperlegible", Verdana, "DejaVu Sans", Tahoma, sans-serif; }
+html[data-font="serif"] { --o-font-sans: Charter, Georgia, "Noto Serif", "Times New Roman", serif; }
+html[data-font="mono"] { --o-font-sans: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace; }
+html[data-corners="square"] { --o-radius-sm: 0px; --o-radius-md: 0px; --o-radius-lg: 0px; }
+html[data-corners="round"] { --o-radius-sm: 10px; --o-radius-md: 16px; --o-radius-lg: 22px; }

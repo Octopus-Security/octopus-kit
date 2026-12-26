@@ -2,14 +2,15 @@
 /**
  * prefs.js — the suite theme preference, read server-side.
  *
- * octopus-auth stores { mode, accent, density } per user and sets a NON-HttpOnly
- * cookie `octopus_prefs` on the parent domain holding only those three values
+ * octopus-auth stores { mode, accent, density, text, font, corners } per user and sets a NON-HttpOnly
+ * cookie `octopus_prefs` on the parent domain holding only those values
  * (nothing sensitive). The client applies it before paint with the kit's
  * theme-boot snippet; this module lets a server render the same attributes into
  * the first byte of HTML, so there is no flash and no server call.
  *
  * Cookie value: URL-encoded JSON  {"v":1,"mode":"dark|light|system",
- *   "accent":"app"|"#rrggbb","density":"comfortable|compact"}
+ *   "accent":"app"|"#rrggbb","density":"comfortable|compact",
+ *   "text":"normal|small|large|larger","font":"app|readable|serif|mono","corners":"app|square|round"}
  *
  * VALIDATION IS STRICT and mirrors the client's rules: a hex colour must match
  * ^#[0-9a-fA-F]{6}$, the other fields are whitelists, and anything malformed —
@@ -21,9 +22,13 @@
 const COOKIE_NAME = 'octopus_prefs';
 const MODES = ['dark', 'light', 'system'];
 const DENSITIES = ['comfortable', 'compact'];
+// The first of each is the default and sets nothing. Meanings: tokens.json `look`.
+const TEXTS = ['normal', 'small', 'large', 'larger'];
+const FONTS = ['app', 'readable', 'serif', 'mono'];
+const CORNERS = ['app', 'square', 'round'];
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const MAX_COOKIE_CHARS = 512;
-const DEFAULTS = Object.freeze({ v: 1, mode: 'dark', accent: 'app', density: 'comfortable' });
+const DEFAULTS = Object.freeze({ v: 1, mode: 'dark', accent: 'app', density: 'comfortable', text: 'normal', font: 'app', corners: 'app' });
 const ONE_YEAR_S = 60 * 60 * 24 * 365;
 
 /** Validate arbitrary input (an object) into a complete, safe prefs object. */
@@ -35,6 +40,9 @@ function sanitize(input) {
     mode: MODES.includes(o.mode) ? o.mode : DEFAULTS.mode,
     accent: o.accent === 'app' ? 'app' : (typeof o.accent === 'string' && HEX_RE.test(o.accent) ? o.accent.toLowerCase() : DEFAULTS.accent),
     density: DENSITIES.includes(o.density) ? o.density : DEFAULTS.density,
+    text: TEXTS.includes(o.text) ? o.text : DEFAULTS.text,
+    font: FONTS.includes(o.font) ? o.font : DEFAULTS.font,
+    corners: CORNERS.includes(o.corners) ? o.corners : DEFAULTS.corners,
   };
 }
 
@@ -64,6 +72,7 @@ function readPrefs(req) {
 function themeLocals(prefs) {
   const p = sanitize(prefs);
   const attrs = [`data-theme="${p.mode}"`, `data-density="${p.density}"`];
+  for (const k of ['text', 'font', 'corners']) if (p[k] !== DEFAULTS[k]) attrs.push(`data-${k}="${p[k]}"`);
   return {
     ...p,
     dataTheme: p.mode,
@@ -89,7 +98,7 @@ function middleware() {
  */
 function serializePrefsCookie(prefs, { domain, maxAge = ONE_YEAR_S, secure = true } = {}) {
   const p = sanitize(prefs);
-  const value = encodeURIComponent(JSON.stringify({ v: 1, mode: p.mode, accent: p.accent, density: p.density }));
+  const value = encodeURIComponent(JSON.stringify(p));
   const parts = [`${COOKIE_NAME}=${value}`, 'Path=/'];
   if (domain !== undefined && domain !== null && domain !== '') {
     if (typeof domain !== 'string' || !/^\.?[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(domain) || domain.length > 253) {
@@ -104,6 +113,6 @@ function serializePrefsCookie(prefs, { domain, maxAge = ONE_YEAR_S, secure = tru
 }
 
 module.exports = {
-  COOKIE_NAME, MODES, DENSITIES, DEFAULTS, HEX_RE,
+  COOKIE_NAME, MODES, DENSITIES, TEXTS, FONTS, CORNERS, DEFAULTS, HEX_RE,
   sanitize, parsePrefsValue, parseCookieHeader, readPrefs, themeLocals, middleware, serializePrefsCookie,
 };
