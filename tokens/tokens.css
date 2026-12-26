@@ -100,3 +100,13 @@
   --o-space-5: 16px;
   --o-space-6: 28px;
 }
+
+html[data-text="small"] { --o-text-scale: 0.9375; }
+html[data-text="large"] { --o-text-scale: 1.125; }
+html[data-text="larger"] { --o-text-scale: 1.25; }
+:where(html[data-text]) { font-size: calc(100% * var(--o-text-scale, 1)); }
+html[data-font="readable"] { --o-font-pick: "Atkinson Hyperlegible", Verdana, "DejaVu Sans", Tahoma, sans-serif; --o-font-sans: var(--o-font-pick); }
+html[data-font="serif"] { --o-font-pick: Charter, Georgia, "Noto Serif", "Times New Roman", serif; --o-font-sans: var(--o-font-pick); }
+html[data-font="mono"] { --o-font-pick: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace; --o-font-sans: var(--o-font-pick); }
+html[data-corners="square"] { --o-radius-sm: 0px; --o-radius-md: 0px; --o-radius-lg: 0px; }
+html[data-corners="round"] { --o-radius-sm: 10px; --o-radius-md: 16px; --o-radius-lg: 22px; }

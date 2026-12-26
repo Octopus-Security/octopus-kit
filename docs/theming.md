@@ -28,6 +28,9 @@ minimum, which is what lets 29 distinct cool accents fit.
 | `data-app` | the app's slug (`tokens/accents.json`) | the app, in its layout |
 | `data-theme` | `dark`, `light`, `system` (or unset = system) | theme-boot, from the cookie |
 | `data-density` | `comfortable`, `compact` | theme-boot, from the cookie |
+| `data-text` | `small`, `large`, `larger` (unset = normal) | theme-boot, from the cookie |
+| `data-font` | `readable`, `serif`, `mono` (unset = the usual) | theme-boot, from the cookie |
+| `data-corners` | `square`, `round` (unset = the usual) | theme-boot, from the cookie |
 
 Dark is the default. `light` is explicit; `system` and unset follow
 `prefers-color-scheme`. An explicit `dark` is never flipped by a light OS.
@@ -41,7 +44,8 @@ Auth sets a non-HttpOnly `octopus_prefs` cookie on the parent domain. Value is
 URL-encoded JSON, and nothing in it is sensitive:
 
 ```json
-{"v":1,"mode":"dark|light|system","accent":"app","density":"comfortable|compact"}
+{"v":1,"mode":"dark|light|system","accent":"app","density":"comfortable|compact",
+ "text":"normal|small|large|larger","font":"app|readable|serif|mono","corners":"app|square|round"}
 ```
 
 - `accent` is `"app"` (the default: keep the app's own colour) or `"#rrggbb"`.
@@ -50,7 +54,13 @@ URL-encoded JSON, and nothing in it is sensitive:
   white, whichever reads better).
 - `theme-boot.js` is strict: accent must match `^#[0-9a-fA-F]{6}$`, mode and density are
   whitelisted, `v` must be `1`, anything else is ignored, and every step is in `try/catch`.
-  It never throws and never touches the page beyond those two attributes and three properties.
+  It never throws and never touches the page beyond those attributes and three properties.
+- Text size changes the root font size, so only sizes in `rem` or `em` follow it. **Write new
+  sizes in `rem`**, fonts as `var(--o-font-sans)` and corners as `var(--o-radius-*)`; an app that
+  hard-codes `px` keeps its look there. An app with its own root size writes
+  `html { font-size: calc(112.5% * var(--o-text-scale, 1)); }`, and one with its own font writes
+  `font-family: var(--o-font-pick, <its own fonts>)`: `--o-font-pick` exists only when a person picked one. What each word means is in `tokens.json` under `look`.
+- An app with an older kit ignores the fields it does not know.
 - A user-chosen hex is the user's responsibility for contrast; the registry accents are the
   ones checked.
 

@@ -14,7 +14,7 @@ body {
   background: var(--o-bg);
   color: var(--o-text);
   font-family: var(--o-font-sans);
-  font-size: 15px;
+  font-size: calc(15px * var(--o-text-scale, 1));   /* the scale: the text size a person picked */
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }

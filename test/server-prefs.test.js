@@ -5,11 +5,11 @@ const P = require('../server/prefs');
 const { fakeRes } = require('./helpers');
 
 const cookie = obj => `octopus_prefs=${encodeURIComponent(JSON.stringify(obj))}`;
-const DEF = { v: 1, mode: 'dark', accent: 'app', density: 'comfortable' };
+const DEF = { v: 1, mode: 'dark', accent: 'app', density: 'comfortable', text: 'normal', font: 'app', corners: 'app' };
 
 test('a valid cookie is read back', () => {
   const p = P.parseCookieHeader(`a=b; ${cookie({ v: 1, mode: 'light', accent: '#AABBCC', density: 'compact' })}; c=d`);
-  assert.deepStrictEqual(p, { v: 1, mode: 'light', accent: '#aabbcc', density: 'compact' });
+  assert.deepStrictEqual(p, { ...DEF, mode: 'light', accent: '#aabbcc', density: 'compact' });
 });
 
 test('no cookie, no header, other cookies: defaults', () => {
@@ -33,8 +33,8 @@ test('malformed input falls back to defaults — never an error, never an echo',
 
 test('each field is validated independently: a bad one defaults, the good ones survive', () => {
   assert.deepStrictEqual(P.sanitize({ v: 1, mode: 'neon', accent: '#12345', density: 'compact' }),
-    { v: 1, mode: 'dark', accent: 'app', density: 'compact' });
-  assert.deepStrictEqual(P.sanitize({ mode: 'system', accent: 'red', density: 'huge' }), { v: 1, mode: 'system', accent: 'app', density: 'comfortable' });
+    { ...DEF, density: 'compact' });
+  assert.deepStrictEqual(P.sanitize({ mode: 'system', accent: 'red', density: 'huge' }), { ...DEF, mode: 'system' });
 });
 
 test('hex accent is exactly #rrggbb: no short form, no alpha, no css injection', () => {
@@ -72,7 +72,7 @@ test('serializePrefsCookie: non-HttpOnly, Secure, SameSite=Lax, long Max-Age, do
   assert.match(c, /; Secure/);
   assert.match(c, /; SameSite=Lax$/);
   assert.doesNotMatch(c, /HttpOnly/i);
-  assert.deepStrictEqual(P.parseCookieHeader(c.split(';')[0]), { v: 1, mode: 'light', accent: '#aabbcc', density: 'compact' });
+  assert.deepStrictEqual(P.parseCookieHeader(c.split(';')[0]), { ...DEF, mode: 'light', accent: '#aabbcc', density: 'compact' });
 });
 
 test('serializePrefsCookie: invalid prefs are sanitised, invalid domains refused, secure can be off for dev', () => {
@@ -82,4 +82,13 @@ test('serializePrefsCookie: invalid prefs are sanitised, invalid domains refused
   for (const d of ['evil.test; Path=/x', 'a b', 'x\r\nSet-Cookie: y=1', '.', '-bad']) assert.throws(() => P.serializePrefsCookie({}, { domain: d }), /invalid domain/, d);
   assert.ok(!/Secure/.test(P.serializePrefsCookie({}, { secure: false })));
   assert.match(P.serializePrefsCookie({}, { maxAge: 60 }), /Max-Age=60/);
+});
+
+test('text size, font and corners: kept when known, dropped when not, in the attributes only when picked', () => {
+  const p = P.sanitize({ text: 'large', font: 'serif', corners: 'round' });
+  assert.deepStrictEqual(p, { ...DEF, text: 'large', font: 'serif', corners: 'round' });
+  assert.deepStrictEqual(P.sanitize({ text: '200%', font: 'x;}', corners: ['round'] }), DEF);
+  assert.strictEqual(P.themeLocals(p).htmlAttrs, 'data-theme="dark" data-density="comfortable" data-text="large" data-font="serif" data-corners="round"');
+  assert.strictEqual(P.themeLocals({ text: '"><script>' }).htmlAttrs, 'data-theme="dark" data-density="comfortable"');
+  assert.deepStrictEqual(P.parseCookieHeader(P.serializePrefsCookie({ ...p, accent: '#aabbcc' }).split(';')[0]), { ...p, accent: '#aabbcc' });
 });

@@ -23,6 +23,13 @@ export function buildTokensCss(t) {
   out.push(`@media (prefers-color-scheme: light) {\n  ${AUTO} {\n    color-scheme: light;\n${decl(t.light, '    ')}\n  }\n}\n`);
   out.push(`[data-theme="light"] {\n  color-scheme: light;\n${decl(t.light)}\n}\n`);
   out.push(`[data-density="compact"] {\n${decl(t.compact)}\n}\n`);
+  // What a person picked for every app (the octopus_prefs cookie). `html` in front: these win over :root and compact.
+  for (const [k, v] of Object.entries(t.look.text)) out.push(`html[data-text="${k}"] { --o-text-scale: ${v}; }`);
+  // :where: an app with its own root size keeps it, and multiplies it by --o-text-scale itself.
+  out.push(':where(html[data-text]) { font-size: calc(100% * var(--o-text-scale, 1)); }');
+  for (const [k, v] of Object.entries(t.look.font)) out.push(`html[data-font="${k}"] { --o-font-pick: ${v}; --o-font-sans: var(--o-font-pick); }`);
+  for (const [k, [sm, md, lg]] of Object.entries(t.look.corners)) out.push(`html[data-corners="${k}"] { --o-radius-sm: ${sm}; --o-radius-md: ${md}; --o-radius-lg: ${lg}; }`);
+  out.push('');
   return out.join('\n');
 }
 

@@ -16,6 +16,12 @@
       try { root.setAttribute('data-density', d); } catch (e) {}
     }
 
+    // Words that pass this list go into an attribute; tokens.css says what they mean.
+    var look = { text: ['small', 'large', 'larger'], font: ['readable', 'serif', 'mono'], corners: ['square', 'round'] };
+    for (var k1 in look) {
+      if (look[k1].indexOf(p[k1]) >= 0) { try { root.setAttribute('data-' + k1, p[k1]); } catch (e) {} }
+    }
+
     var a = p.accent;
     if (typeof a === 'string' && /^#[0-9a-fA-F]{6}$/.test(a)) {
       try {

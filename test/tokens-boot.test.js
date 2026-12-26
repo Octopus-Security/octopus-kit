@@ -119,3 +119,27 @@ test('inlineTag builds a script, validates the nonce', () => {
     assert.throws(() => inlineTag(bad), TypeError, JSON.stringify(bad));
   }
 });
+
+test('text size, font and corners: only words on the list, and every word has a rule in tokens.css', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tokens', 'tokens.css'), 'utf8');
+  const { TEXTS, FONTS, CORNERS } = require('../server/prefs.js');
+  for (const [k, words] of [['text', TEXTS], ['font', FONTS], ['corners', CORNERS]]) {
+    for (const w of words.slice(1)) {
+      assert.equal(run(prefs({ v: 1, [k]: w })).attrs[`data-${k}`], w);
+      assert.ok(css.includes(`html[data-${k}="${w}"] {`), `${k} ${w}`);
+    }
+    for (const bad of [words[0], 'nope', 5, ['large'], '"><x']) assert.equal(run(prefs({ v: 1, [k]: bad })).attrs[`data-${k}`], undefined);
+  }
+});
+
+test('the root size gives way to an app that sets its own, which can use the scale', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'tokens', 'tokens.css'), 'utf8');
+  assert.ok(css.includes(':where(html[data-text]) { font-size: calc(100% * var(--o-text-scale, 1)); }'));
+  assert.doesNotMatch(css, /^html\[data-text[^{]*\{[^}]*font-size/m);
+});
+
+test('body text is 15px times the picked scale, whatever root size an app has', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'ui', 'base.css'), 'utf8');
+  assert.ok(css.includes('font-size: calc(15px * var(--o-text-scale, 1));'));
+  assert.doesNotMatch(css, /data-text/);
+});
