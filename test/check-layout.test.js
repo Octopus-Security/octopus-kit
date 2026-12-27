@@ -140,3 +140,22 @@ test('native-dialog: a browser pop-up in a page or browser script is an error, a
   assert.equal(rules({ 'public/a.js': "// window.confirm('x')\n/* alert('x') */\noDialog.confirm({ title: 'x' });\nawait confirm(payload);" }), 0, 'comments, the kit, a local function handed a value');
   assert.equal(rules({ 'public/a.js': "// layout-ok: native-dialog\nwindow.confirm('x');" }), 0, 'on purpose');
 });
+
+test('bare-link: a link standing alone must look pressable, one in a sentence is fine', () => {
+  const css = `${KIT_ISH} .row a { min-height: 44px; } .page td > a { padding: 8px; } .plain { color: red; } .boxy { padding: 8px; }`;
+  const n = (html, file = 'views/a.ejs') => scan({ 'a.css': css, [file]: html }).rules.filter((r) => r === 'bare-link').length;
+  for (const bad of ['<p><a href="/x">Open</a></p>', '<li><a class="plain" href="/x"><%= t.name %></a></li>', '<p><a href="/a">A</a> · <a href="/b">B</a></p>', '<div class="page"><a href="/x">Open</a></div>']) assert.ok(n(bad) > 0, bad);
+  for (const ok of ['<p>Read <a href="/x">the page</a> first.</p>', '<p><a class="o-btn" href="/x">Open</a></p>', '<ul class="row"><li><a href="/x">Open</a></li></ul>', '<p><a class="boxy" href="/x">Open</a></p>',
+    '<table><tr><td><a href="/x">Open</a></td></tr></table>', '<h2><a href="/x">Title</a></h2>', '<a class="site-brand" href="/">Name</a>', '<a href="/x"><img src="a.png" alt="A"></a>', '<p class="crumb"><a href="/x">Back</a></p>',
+    '<%# layout-ok: bare-link %>\n<p><a href="/x">Open</a></p>', '<p><a class="from-elsewhere" href="/x">Open</a></p>']) assert.equal(n(ok), 0, ok);
+  assert.equal(n('const A = () => <div><a href="/x">Open</a></div>;', 'src/a.jsx'), 1, 'jsx');
+  assert.equal(n('const A = () => <div>{on && <a className="o-btn" href="/x">Open</a>}</div>;', 'src/a.jsx'), 0);
+  assert.equal(n('<p><a href="/x">Open</a></p>', 'views/emails/a.ejs'), 0, 'an email');
+});
+
+test('bare-url: a web address is never the words of a link', () => {
+  const n = (html) => scan({ 'a.css': KIT_ISH, 'views/a.ejs': html }).rules.filter((r) => r === 'bare-url').length;
+  assert.equal(n('<p>See <a href="https://x.example/a">https://x.example/a</a> first.</p>'), 1);
+  assert.equal(n('<p>See <a href="<%= p.url %>"><%= p.url %></a> first.</p>'), 1);
+  assert.equal(n('<p>See <a href="https://x.example/a">the page</a>, or <a href="<%= p.url %>"><%= p.name %></a>.</p>'), 0);
+});

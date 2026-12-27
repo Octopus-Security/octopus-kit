@@ -215,6 +215,11 @@ The source of truth for every app in the estate. A rule changes here first; apps
     - **Text is never cut off by its box.** A box that holds text has no fixed `height` with `overflow: hidden`: use `min-height`. When truncation is the design (a long file name in a list), say it with `text-overflow: ellipsis` or `line-clamp` and give a way to read the rest (the full text on the next screen, or `title`).
     - **A row that runs out of room wraps or folds** (rule 11, rule 18); it does not shrink its gaps to fit.
     - Checked by both checkers: the static one warns `fixed-height-clip`; the overflow checker lists tap targets closer than 8px (`crowded`) and text cut off by its own box (`cut off`), and fails on them with `--strict`.
+21. **No bare links** (owner, 2026-12-27). A link that stands on its own is a button (`.o-btn`), a list row or a card: 44px high, with a border or a background, no underline. Say where it goes in plain words ("Edit", "Step 22 of the full guide").
+    - **Never show a web address as the words of a link.** Use the name of the page or the site. When a person has to read or type the address, show it as text with a Copy button.
+    - Fine as they are: a link inside a sentence, breadcrumbs, the site's own name, the title of a card, links in emails and PDFs.
+    - Several in a row: a wrapping row of `.o-btn.o-btn--sm`. A list of places to go: one row each.
+    - The checker fails on both (rules `bare-link` and `bare-url`), in every repo, through the pre-push hook. It reads the source, so it cannot see links built in script or "Label: link" lines: look at those yourself. On purpose: a comment with `layout-ok: bare-link` on that line or the one above.
 
 ### Checking it: the static checker
 
