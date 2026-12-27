@@ -27,6 +27,8 @@ export const RULES = {
   'break-all': ['error', 'word-break: break-all splits words mid-letter; use overflow-wrap: anywhere on the one element that needs it'],
   'native-check': ['error', 'a checkbox or radio the browser draws itself: link the kit base.css, or give input[type=checkbox] and input[type=radio] `appearance: none` and your own look'],
   'native-dialog': ['error', 'a browser pop-up (confirm, alert, prompt): a browser told to stop them answers no and shows nothing. Use ui/dialog.js (oDialog)'],
+  'bare-link': ['error', 'a link that stands alone and looks like plain text: make it a button (o-btn), a row or a card a finger can hit (docs/layout.md rule 21). Links inside a sentence are fine'],
+  'bare-url': ['error', 'a web address shown as the text of a link: say where it goes instead (docs/layout.md rule 21)'],
   'vh-no-dvh': ['warn', '100vh without 100dvh in the same file: the phone URL bar covers the bottom'],
   'neg-margin': ['warn', 'negative margin can pull a block over its neighbour at 320px'],
   'fixed-width': ['warn', 'fixed width/min-width above 300px; use min(Npx, 100%), minmax(0, 1fr) or flex-wrap'],
@@ -177,6 +179,89 @@ export function popupsIn(text) {
   }
   return out;
 }
+const BLOCK = /^(p|li|ul|ol|div|td|th|tr|dd|dt|dl|section|article|nav|footer|header|main|aside|form|details|summary|body|br|hr|h[1-6]|figure|figcaption|fieldset|table|tbody|menu|dialog|blockquote|label)$/i;
+const BOXY = /(?<![\w-])(min-height|padding(?:-(?:block|top|bottom|inline))?|background(?:-color)?|border(?:-(?:top|bottom))?|height)\s*:\s*(?!0(?:px)?\s*(?:;|$)|none|transparent|inherit)/;
+const TW_BOX = /(^|\s|:)(p|px|py|pt|pb)-[\d.[]+|(^|\s|:)(min-h|h|bg|border|rounded)(-|\s|$)|(^|\s)(btn|button|card|chip|pill|tab|tile)\b/;
+const last = (sel) => sel.trim().split(/[\s>+~]+/).pop() || '';
+/** From an app's sheets: which classes make a box you can press, and which wrappers do it for the links inside them. */
+export function linkStyles(css) {
+  const boxed = new Set(), known = new Set(), wrap = new Set(), tags = new Set(); let all = false;
+  for (const b of cssBlocks(css)) for (const sel of b.sel.split(',')) {
+    const end = last(sel), box = BOXY.test(b.body), cls = [...end.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+    for (const c of cls) { known.add(c); if (box && !/:(hover|focus|active)/.test(end)) boxed.add(c); }
+    if (!box || !/^a(?![\w-])/.test(end) || /:(hover|focus|active|visited)/.test(end)) continue;
+    const up = sel.trim().slice(0, sel.trim().length - end.length);
+    // Only the nearest wrapper counts: `.page td > a` is about table cells, not about the whole page.
+    const near = last(up.replace(/[\s>+~]+$/, '')), nearCls = [...near.matchAll(/\.([\w-]+)/g)].map((m) => m[1]), tag = near.match(/^[a-z][a-z0-9]*/)?.[0];
+    if (nearCls.length) wrap.add(nearCls.at(-1)); else if (tag) tags.add(tag); else if (end === 'a') all = true;
+  }
+  return { boxed, known, wrap, tags, all };
+}
+/** Same length as the source, with template code blanked: what prints text becomes letters, what only decides becomes spaces. */
+function asMarkup(text) {
+  const keep = (m, ch) => m.replace(/[^\n]/g, ch);
+  let t = text.replace(/<!--[\s\S]*?-->/g, (m) => keep(m, ' ')).replace(/\{\/\*[\s\S]*?\*\/\}/g, (m) => keep(m, ' '))
+    .replace(/<%([=-]?)[\s\S]*?%>/g, (m, out) => (out && !/<%-\s*(include|await include)/.test(m) ? keep(m, 'x') : keep(m, ' ')));
+  return t.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, (m) => keep(m, ' '));
+}
+const TAG = /<(\/?)([A-Za-z][\w.-]*)((?:[^>"'`{]|"[^"]*"|'[^']*'|`[^`]*`|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*)>/g;
+/**
+ * Links that stand alone and look like plain text, and web addresses used as a link's words. A guess from the source, so it
+ * leaves out what it cannot tell: a link with a class it has no sheet for, one built in script, and one inside a sentence.
+ */
+export function bareLinksIn(text, styles, { jsx = false } = {}) {
+  const out = [], t = asMarkup(text), rows = text.split('\n'), toks = [...t.matchAll(TAG)].map((m) => ({ at: m.index, end: m.index + m[0].length, close: !!m[1], name: m[2], attrs: m[3], self: /\/$/.test(m[3]) }));
+  const isA = (k) => /^(a|Link|NavLink)$/.test(k.name);
+  // Words between two places: JSX code between tags is not words, but {value} is.
+  const words = (a, b) => { let s = t.slice(a, b); if (jsx) s = s.replace(/[{(]?[^{}<>]*(&&|\?|=>|\|\|)\s*\(?\s*$/, ' ').replace(/^\s*\)?\s*(:\s*(null|''|""|undefined|false|\(?))?\s*\)*\}?/, ' '); return s.replace(/&(nbsp|middot|bull|rsaquo|raquo|rarr|larr);|[\s·|•›»→←,/()\-–—{}:;]+/g, ''); };
+  const stack = [];
+  for (let i = 0; i < toks.length; i++) {
+    const k = toks[i];
+    if (!isA(k)) {
+      if (k.self || /^(br|hr|img|input|meta|link|source|wbr|path|circle|rect|line)$/i.test(k.name)) continue;
+      if (!k.close) stack.push(k); else { const j = stack.map((s) => s.name).lastIndexOf(k.name); if (j >= 0) stack.length = j; }
+      continue;
+    }
+    if (k.close || k.self) continue;
+    let e = i + 1; while (e < toks.length && !(isA(toks[e]) && toks[e].close)) e++;
+    if (e >= toks.length) break;
+    const raw = text.slice(k.at, k.end), inner = text.slice(k.end, toks[e].at).trim(), line = lineOf(text, k.at);
+    const quiet = (rule) => new RegExp(`layout-ok:[^\\n]*\\b${rule}\\b`).test((rows[line - 1] || '') + (rows[line - 2] || ''));
+    const href = (raw.match(/\b(?:href|to)\s*=\s*(?:"([^"]*)"|'([^']*)'|(\{[^}]*\}))/) || []).slice(1).find((x) => x != null) || '';
+    const plain = inner.replace(/<\/?(code|small|span|strong)\b[^>]*>/g, '').trim();
+    if ((/^https?:\/\/\S+$/.test(plain) || (/^(<%[=-]\s*[\w.$[\]]*(url|href|link)\s*%>|\{[\w.$[\]?]*(url|href|link)\})$/i.test(plain) && plain.replace(/<%-/, '<%=') === href)) && !quiet('bare-url')) out.push({ rule: 'bare-url', line, text: plain.slice(0, 50) });
+    const kids = toks.slice(i + 1, e), skip = e; i = e;
+    if (kids.some((x) => /^(img|svg|picture|div|h[1-6]|p|section|article|figure|canvas)$/i.test(x.name) || /^[A-Z]/.test(x.name))) continue;
+    if (/\bstyle\s*=[^>]*(padding|min-?height|background|border)/i.test(raw) || /skip|sr-only/.test(raw)) continue;
+    const cm = raw.match(/\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/), cls = cm ? cm[1] ?? cm[2] ?? cm[3] : '';
+    if (cm) {
+      const names = cm[3] ? [...cls.matchAll(/\.([\w-]+)|["'`]([^"'`]+)["'`]/g)].flatMap((m) => (m[1] ? [m[1]] : m[2].split(/\s+/))) : cls.split(/\s+/).filter(Boolean);
+      if (!names.length || names.some((n) => /^o-(btn|card|nav|tab|tile|shell|chip|fab)/.test(n) || /brand|logo/i.test(n)) || TW_BOX.test(cls) || names.some((n) => styles.boxed.has(n)) || !names.every((n) => styles.known.has(n))) continue;
+    }
+    if (stack.some((s) => /^h[1-6]$/i.test(s.name))) continue;      // the title of a card
+    if (styles.all || stack.some((s) => styles.tags.has(s.name) || [...s.attrs.matchAll(/[\w-]+/g)].some((m) => styles.wrap.has(m[0]) || /crumb/i.test(m[0])))) continue;
+    // Walk out both ways, over inline tags and other links, to the edge of the block. Any words on the way: it is in a sentence.
+    let alone = true;
+    for (let j = i0(toks, k) - 1, to = k.at; ; j--) {
+      const p = toks[j];
+      if (words(p ? p.end : 0, to)) { alone = false; break; }
+      if (!p || BLOCK.test(p.name) || (/^[A-Z]/.test(p.name) && !isA(p))) break;
+      if (isA(p) && p.close) { while (j > 0 && !(isA(toks[j]) && !toks[j].close)) j--; to = toks[j].at; continue; }
+      to = p.at;
+    }
+    for (let j = skip + 1, from = toks[skip].end; alone; j++) {
+      const p = toks[j];
+      if (words(from, p ? p.at : t.length)) { alone = false; break; }
+      if (!p || BLOCK.test(p.name) || (/^[A-Z]/.test(p.name) && !isA(p))) break;
+      if (isA(p) && !p.close) { while (j < toks.length - 1 && !(isA(toks[j]) && toks[j].close)) j++; from = toks[j].end; continue; }
+      from = p.end;
+    }
+    if (alone && !quiet('bare-link')) out.push({ rule: 'bare-link', line, text: inner.replace(/\s+/g, ' ').slice(0, 50) });
+  }
+  return out;
+}
+const i0 = (toks, k) => toks.indexOf(k);
+
 /** Code a browser runs: a page, or a script in a folder that is sent to one. A bot's own alert() on the server is not a pop-up. */
 const inBrowser = (rel) => TPL_EXT.has(path.extname(rel)) || (/\.(js|mjs|ts)$/.test(rel) && !/\.d\.ts$/.test(rel) && /(^|\/)(public|static|client|frontend|assets|ui)\//.test(rel));
 
@@ -217,6 +302,14 @@ export function checkDir(dir) {
     if (t.length > 2e6) continue;
     for (const p of popupsIn(t)) findings.push({ file: rel, line: p.line, rule: 'native-dialog', severity: 'error', message: RULES['native-dialog'][1] + ` [${p.name}]` });
   }
+  let sheets = ''; const pages = [];
+  for (const f of walk(dir)) {
+    const ext = path.extname(f); if (!CSS_EXT.has(ext) && !TPL_EXT.has(ext)) continue;
+    let t; try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
+    if (CSS_EXT.has(ext)) sheets += `\n${t}`; else { pages.push([f, t]); for (const m of t.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) sheets += `\n${m[1]}`; }
+  }
+  const styles = linkStyles(sheets);
+  for (const [f, t] of pages) if (!/(^|\/)(e?mails?|pdf)\//i.test(path.relative(dir, f))) for (const b of bareLinksIn(t, styles, { jsx: /\.[jt]sx$/.test(f) })) findings.push({ file: path.relative(dir, f), line: b.line, rule: b.rule, severity: 'error', message: `${RULES[b.rule][1]} [${b.text}]` });
   // Project-level: only meaningful when the app has CSS at all, and not satisfied by linking the kit's base.css.
   // Only a page that LINKS base.css gets its rules. Depending on the package is not enough: most apps pin the kit
   // for its server helpers and never load base.css, and the old package.json shortcut skipped them unchecked
