@@ -26,6 +26,7 @@
 [data-app="planner"] { --o-accent: #20c0ce; --o-accent-hover: #45d7e5; --o-accent-ink: #0b0d10; } /* Planner */
 [data-app="school"] { --o-accent: #7aaafe; --o-accent-hover: #9fc2fd; --o-accent-ink: #0b0d10; } /* School */
 [data-app="science"] { --o-accent: #8cae97; --o-accent-hover: #a2c4ad; --o-accent-ink: #0b0d10; } /* Science */
+[data-app="search"] { --o-accent: #5f76fc; --o-accent-hover: #7a92fb; --o-accent-ink: #0b0d10; } /* Search */
 [data-app="shopper"] { --o-accent: #c682f2; --o-accent-hover: #d89fff; --o-accent-ink: #0b0d10; } /* Shopper */
 [data-app="studio"] { --o-accent: #17cafc; --o-accent-hover: #81dcff; --o-accent-ink: #0b0d10; } /* Studio */
 [data-app="tools"] { --o-accent: #a49dfd; --o-accent-hover: #bbb8ff; --o-accent-ink: #0b0d10; } /* Tools */
@@ -57,6 +58,7 @@
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="planner"] { --o-accent: #044b52; --o-accent-hover: #02373c; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="school"] { --o-accent: #3560ae; --o-accent-hover: #224b97; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="science"] { --o-accent: #567661; --o-accent-hover: #43624e; --o-accent-ink: #ffffff; }
+  :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="search"] { --o-accent: #4e61e5; --o-accent-hover: #3d4acd; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="shopper"] { --o-accent: #9450bc; --o-accent-hover: #7f3aa5; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="studio"] { --o-accent: #017797; --o-accent-hover: #07617b; --o-accent-ink: #ffffff; }
   :root:not([data-theme="dark"]):not([data-theme="light"])[data-app="tools"] { --o-accent: #6055ae; --o-accent-hover: #4d4097; --o-accent-ink: #ffffff; }
@@ -88,6 +90,7 @@
 [data-theme="light"][data-app="planner"] { --o-accent: #044b52; --o-accent-hover: #02373c; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="school"] { --o-accent: #3560ae; --o-accent-hover: #224b97; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="science"] { --o-accent: #567661; --o-accent-hover: #43624e; --o-accent-ink: #ffffff; }
+[data-theme="light"][data-app="search"] { --o-accent: #4e61e5; --o-accent-hover: #3d4acd; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="shopper"] { --o-accent: #9450bc; --o-accent-hover: #7f3aa5; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="studio"] { --o-accent: #017797; --o-accent-hover: #07617b; --o-accent-ink: #ffffff; }
 [data-theme="light"][data-app="tools"] { --o-accent: #6055ae; --o-accent-hover: #4d4097; --o-accent-ink: #ffffff; }

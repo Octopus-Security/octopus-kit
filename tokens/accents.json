@@ -363,6 +363,19 @@
    "ink": "#ffffff"
   }
  },
+ "search": {
+  "name": "Search",
+  "dark": {
+   "accent": "#5f76fc",
+   "hover": "#7a92fb",
+   "ink": "#0b0d10"
+  },
+  "light": {
+   "accent": "#4e61e5",
+   "hover": "#3d4acd",
+   "ink": "#ffffff"
+  }
+ },
  "auto": {
   "name": "Auto",
   "dark": {
