@@ -18,6 +18,7 @@ const kit = require('octopus-kit/server');   // or require('octopus-kit/server/a
 | `layout.*`, `modules.*` | `layout.js` | budget's `layout.js` (branch `customizable-dashboard`) and business's `server/modules.js` |
 | `prefs.*` | `prefs.js` | new: the suite theme cookie |
 | `kitAssets` | `kit-assets.js` | new: serve the kit's CSS from node_modules |
+| `createRouterLink` | `router-link.js` | the connector code in Fab, EE, Cortex and Search (they move over one by one); see `router-link.md` |
 | `testing` (lazy) | `testing.js` | `test/boots.test.js` and `test/env-wiring.test.js` copies |
 
 `testing` is a lazy getter: it needs `node:test`, which a running service must never load.
