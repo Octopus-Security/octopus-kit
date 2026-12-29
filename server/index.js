@@ -21,6 +21,7 @@ const sqlite = require('./sqlite');
 const staticAssets = require('./static');
 const safeguards = require('./safeguards');
 const userData = require('./user-data');
+const routerLink = require('./router-link');
 const brand = require('../brand');
 
 const api = {
@@ -35,6 +36,7 @@ const api = {
   dumpDatabase: userData.dumpDatabase,
   createSuite: suite.createSuite,
   createLlm: llm.createLlm,
+  createRouterLink: routerLink.createRouterLink,
   layout,
   prefs,
   kitAssets: kitAssets.kitAssets,
